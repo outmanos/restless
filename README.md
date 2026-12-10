@@ -70,6 +70,8 @@ restless will also be in the AUR once account registrations reopen. winget, Home
 Have a bug or a feature request? First, read the
 [issue guidelines](CONTRIBUTING.md#using-the-issue-tracker) and search for existing and closed issues. If your problem or idea is not addressed yet, [please open a new issue](https://github.com/outmanos/restless/issues).
 
+Maintainers track larger internal work in the [ticket backlog](docs/tickets/INDEX.md).
+
 
 ## Contributing
 

@@ -28,6 +28,20 @@ Prefer quiet command variants to minimise output volume:
 - Use the `Read` tool with `limit` rather than `cat` on large files
 - Use `Grep` with `head_limit` rather than unrestricted searches
 
+## Tickets
+
+The maintainer backlog is `docs/tickets/`, one Markdown file per item. Use the ticket tool instead of creating a separate backlog table:
+
+```bash
+python -X utf8 tools/tickets.py list
+python -X utf8 tools/tickets.py show 12
+python -X utf8 tools/tickets.py new "Title" --area desktop --platform all --priority medium
+python -X utf8 tools/tickets.py close 12
+python -X utf8 tools/tickets.py index
+python -X utf8 tools/tickets.py check
+```
+
+Run `tickets.py index` after changing a ticket and `tickets.py check` before committing ticket changes. GitHub Issues remain the public tracker for external reports.
 ## Validation Commands
 
 Run from repo root before considering work complete:
