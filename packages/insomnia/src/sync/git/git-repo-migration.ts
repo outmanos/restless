@@ -34,6 +34,7 @@ import { database as db, models, services } from 'insomnia-data';
 import { getInsomniaV5DataExport } from '../../common/insomnia-v5';
 import { assertPathWithinDir, writeFileWithinDir } from '../../main/safe-fs-write';
 import { CURRENT_MIGRATION_VERSION } from './git-migration-version';
+import { isSafeRepoFolderPath } from './repo-folder-path';
 
 export { CURRENT_MIGRATION_VERSION };
 
@@ -312,6 +313,9 @@ async function flushWorkspacesToDisk(baseDir: string, projectId: string, logger?
       // intermediate directory in the stored gitFilePath resolving outside
       // baseDir.
       try {
+        if (!isSafeRepoFolderPath(path.relative(baseDir, absPath))) {
+          throw new Error('Path is outside the repository or inside .git');
+        }
         await assertPathWithinDir(baseDir, absPath);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);

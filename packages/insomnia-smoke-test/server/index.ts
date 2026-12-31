@@ -47,7 +47,8 @@ const httpsPort = 4011;
 const grpcPort = 50_051;
 const rawParser = bodyParser.raw({
   inflate: true,
-  type: '*/*',
+  // Any body, also one sent without a Content-Type
+  type: () => true,
 });
 
 app.get('/pets/:id', (req, res) => {

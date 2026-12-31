@@ -392,7 +392,7 @@ collection:
         send: true
         store: true
       rebuildPath: true
-  - url: "{{ _.base_url }}/delay/seconds/10"
+  - url: "{{ _.base_url }}/delay/seconds/60"
     name: delaySkip
     meta:
       id: req_aa11bb22cc33dd44ee55ff6600000002

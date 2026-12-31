@@ -6,6 +6,7 @@ import { services } from 'insomnia-data';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { database as db } from '../../../common/database';
+import { getInsomniaV5DataExport } from '../../../common/insomnia-v5';
 import { RepoFileWatcherRegistry } from '../repo-file-watcher';
 
 vi.mock('../../../common/insomnia-v5', () => ({
@@ -75,6 +76,37 @@ describe('RepoFileWatcher orphan reconciliation', () => {
 
     const removed = await services.workspace.getById(workspace._id);
     expect(removed).toBeFalsy();
+  });
+
+  it.each(['.git/hooks/pre-commit.yaml', '.git./x.yaml'])(
+    'never writes a workspace whose gitFilePath points into .git (%s)',
+    async gitFilePath => {
+      await createWorkspaceWithMeta(gitFilePath, null);
+
+      await registry.startWatcher(REPO_ID, repoDir, PROJECT_ID);
+
+      const written = await fs.promises
+        .access(path.join(repoDir, gitFilePath))
+        .then(() => true)
+        .catch(() => false);
+      expect(written).toBe(false);
+    },
+  );
+
+  it('still writes the other workspaces when one cannot be exported', async () => {
+    await createWorkspaceWithMeta('broken.yaml', null);
+    await createWorkspaceWithMeta('fine.yaml', null);
+    await registry.startWatcher(REPO_ID, repoDir, PROJECT_ID);
+    const broken = (await services.workspace.listByParentId(PROJECT_ID))[0];
+    vi.mocked(getInsomniaV5DataExport).mockImplementation(async ({ workspaceId }) =>
+      workspaceId === broken._id ? '' : 'type: collection.insomnia.rest/5.0\nname: Edited\n',
+    );
+
+    await registry.flushNow(REPO_ID);
+
+    const contents = ['broken.yaml', 'fine.yaml'].map(file => fs.readFileSync(path.join(repoDir, file), 'utf8'));
+    expect(contents.filter(content => content.includes('Edited'))).toHaveLength(1);
+    vi.mocked(getInsomniaV5DataExport).mockResolvedValue('type: collection.insomnia.rest/5.0\nname: Preserved\n');
   });
 
   it('keeps a workspace whose YAML is present on disk', async () => {

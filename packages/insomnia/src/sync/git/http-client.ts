@@ -9,7 +9,7 @@ import type { GitHttpRequest, GitHttpResponse, HttpClient } from 'isomorphic-git
  * In order to do so we need to create our own HTTP Client and use electron's net module which does this.
  * https://isomorphic-git.org/docs/en/http#docsNav:~:text=If%20you%20need%20features%20that%20aren%27t%20supported%20currently%2C%20like%20detecting%20and%20handling%20HTTP_PROXY%20environment%20variables%2C%20you%20can%20wrap%20this%20client%20or%20implement%20your%20own%20HTTP%20client.%20(See%20section%20below.)
  */
-async function collect(iterable: Iterable<Uint8Array>): Promise<Uint8Array> {
+async function collect(iterable: AsyncIterable<Uint8Array>): Promise<Uint8Array<ArrayBuffer>> {
   let size = 0;
   const buffers: Uint8Array[] = [];
   // This will be easier once `for await ... of` loops are available.
@@ -76,15 +76,13 @@ async function shouldBypassProxy(): Promise<boolean> {
 }
 
 async function request({ url, method = 'GET', headers = {}, body }: GitHttpRequest): Promise<GitHttpResponse> {
-  if (body) {
-    body = await collect(body);
-  }
+  const requestBody = body ? await collect(body) : undefined;
 
   const electron = await import('electron');
 
   const res = (await shouldBypassProxy())
-    ? await (await getDirectSession(electron)).fetch(url, { method, headers, body })
-    : await electron.net.fetch(url, { method, headers, body });
+    ? await (await getDirectSession(electron)).fetch(url, { method, headers, body: requestBody })
+    : await electron.net.fetch(url, { method, headers, body: requestBody });
   const iter = res.body ? fromStream(res.body) : [new Uint8Array(await res.arrayBuffer())];
   // convert Header object to ordinary JSON
   headers = {};
@@ -96,7 +94,7 @@ async function request({ url, method = 'GET', headers = {}, body }: GitHttpReque
     method,
     statusCode: res.status,
     statusMessage: res.statusText,
-    body: iter,
+    body: iter as GitHttpResponse['body'],
     headers: headers,
   };
 }

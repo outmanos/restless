@@ -75,31 +75,61 @@ export const EnvironmentKVEditor = ({
   // Deduped by id - react-aria-components' ListBox keys rows by id, and two rows sharing
   // an id corrupts its internal collection (can hang the tab). Duplicate ids shouldn't occur,
   // but have been observed with corrupted/legacy persisted data, so guard against it here.
-  const persistedPairs: EnvironmentKvPairData[] = useMemo(() => {
+  const storedPairs: EnvironmentKvPairData[] = useMemo(() => {
     const byId = new Map<string, EnvironmentKvPairData>();
     data.forEach(pair => byId.set(pair.id, pair));
     return [...byId.values()];
     // Ensure same array data will not generate different kvPairs to avoid flash issue
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(data)]);
+  // The rows as the user last left them. Saving is asynchronous, so `data` lags behind while a
+  // save is under way, and building the next edit on it would drop the previous one. Edits always
+  // start from the ref, because editors can call back late with a handler from an older render.
+  const [pairs, setPairs] = useState(storedPairs);
+  const pairsRef = useRef(pairs);
+  // Saves that have not come back through `data` yet, oldest first.
+  const unconfirmedSaves = useRef<string[]>([]);
+  useEffect(() => {
+    const stored = JSON.stringify(storedPairs);
+    if (stored === JSON.stringify(pairsRef.current)) {
+      unconfirmedSaves.current = [];
+      return;
+    }
+    const saveIndex = unconfirmedSaves.current.indexOf(stored);
+    if (saveIndex !== -1) {
+      // One of our own older saves; newer ones are still on their way.
+      unconfirmedSaves.current.splice(0, saveIndex + 1);
+      return;
+    }
+    // Changed elsewhere, such as by a Git pull or a script.
+    unconfirmedSaves.current = [];
+    pairsRef.current = storedPairs;
+    setPairs(storedPairs);
+  }, [storedPairs]);
+
+  const savePairs = (newPairs: EnvironmentKvPairData[]) => {
+    pairsRef.current = newPairs;
+    unconfirmedSaves.current.push(JSON.stringify(newPairs));
+    setPairs(newPairs);
+    onChange(newPairs);
+  };
   const blankNameEditorRef = useRef<OneLineEditorHandle | null>(null);
   const [autoFocusBlankRow, setAutoFocusBlankRow] = useState(!disabled);
-  // The id for the trailing blank row is derived from the persisted pairs (rather than
-  // held in state) so it only changes when the data actually changes. This keeps it in
-  // sync with the async data updates - if it flipped eagerly the row the user just typed
-  // into would briefly belong to no list and flicker.
-  // A fresh id is minted only once the previous one is committed (found in persistedPairs) -
+  // The id for the trailing blank row is derived from the pairs (rather than held in state)
+  // so it changes in the same render that turns the blank row into a real one - otherwise the
+  // row the user just typed into would briefly belong to no list and flicker.
+  // A fresh id is minted only once the previous one is committed (found in pairs) -
   // never reused, even after that row is later deleted. Reclaiming a freed numeric slot would
   // let a deleted row's id land back on the blank row, and since the row's key (and its
   // OneLineEditor's key) is derived from that id, React would reuse the deleted row's DOM/editor
   // instance instead of remounting it - leaving stale, uncommitted text on screen.
   const blankIdRef = useRef(generateId('envPair-blank'));
   const blankId = useMemo(() => {
-    if (persistedPairs.some(p => p.id === blankIdRef.current)) {
+    if (pairs.some(p => p.id === blankIdRef.current)) {
       blankIdRef.current = generateId('envPair-blank');
     }
     return blankIdRef.current;
-  }, [persistedPairs]);
+  }, [pairs]);
   const blankPair: EnvironmentKvPairData = useMemo(
     () => ({
       id: blankId,
@@ -113,7 +143,7 @@ export const EnvironmentKVEditor = ({
   );
   // The blank row is purely visual - it is not persisted (so it never shows up in
   // diffs) until the user starts typing in it.
-  const kvPairs: EnvironmentKvPairData[] = useMemo(() => [...persistedPairs, blankPair], [persistedPairs, blankPair]);
+  const kvPairs: EnvironmentKvPairData[] = useMemo(() => [...pairs, blankPair], [pairs, blankPair]);
   const codeModalRef = useRef<CodePromptModalHandle>(null);
 
   const [kvPairError, setKvPairError] = useState<{ id: string; error: string }[]>([]);
@@ -169,12 +199,12 @@ export const EnvironmentKVEditor = ({
   const kvPairItemTypes = isPrivate && !!vaultKey ? commonItemTypes.concat(secretItemType) : commonItemTypes;
 
   const repositionInArray = (moveItems: string[], targetIndex: number) => {
-    const removed = persistedPairs.filter(pair => pair.id !== moveItems[0]);
-    const itemToMove = persistedPairs.find(pair => pair.id === moveItems[0]);
+    const removed = pairsRef.current.filter(pair => pair.id !== moveItems[0]);
+    const itemToMove = pairsRef.current.find(pair => pair.id === moveItems[0]);
     if (itemToMove) {
       return [...removed.slice(0, targetIndex), itemToMove, ...removed.slice(targetIndex)];
     }
-    return persistedPairs;
+    return pairsRef.current;
   };
 
   const { dragAndDropHooks } = useDragAndDrop({
@@ -185,8 +215,8 @@ export const EnvironmentKVEditor = ({
       if (moveItems.includes(blankId)) {
         return;
       }
-      const targetIndex = persistedPairs.findIndex(pair => pair.id === e.target.key.toString());
-      onChange(repositionInArray(moveItems, targetIndex === -1 ? persistedPairs.length : targetIndex));
+      const targetIndex = pairsRef.current.findIndex(pair => pair.id === e.target.key.toString());
+      savePairs(repositionInArray(moveItems, targetIndex === -1 ? pairsRef.current.length : targetIndex));
     },
     renderDragPreview(items) {
       const pair = kvPairs.find(pair => pair.id === items[0]['text/plain']) || createNewPair();
@@ -210,52 +240,49 @@ export const EnvironmentKVEditor = ({
     },
   });
 
+  // Apply several property changes to one item with a single save. Type switches must use this:
+  // emitting an intermediate pair (e.g. an encrypted value still typed as JSON) makes
+  // getDataFromKVPair throw when it tries to JSON.parse that value.
+  const handleItemPatch = (id: string, patch: Partial<EnvironmentKvPairData>) => {
+    const current = pairsRef.current;
+    if (current.some(p => p.id === id)) {
+      // enable item since user modifies the item unless manual disable it
+      savePairs(current.map(p => (p.id === id ? { ...p, enabled: true, ...patch } : p)));
+    } else if (id === blankIdRef.current) {
+      // Editing the blank row commits it as a real pair, and a fresh blank row takes its place.
+      savePairs([...current, { ...blankPair, id, ...patch }]);
+    }
+    // Any other id is a deleted row whose editor called back late.
+  };
+
   const handleItemChange = <K extends keyof EnvironmentKvPairData>(
     id: string,
     changedPropertyName: K,
     newValue: EnvironmentKvPairData[K],
   ) => {
-    // Editing the blank row commits it as a real pair. A fresh blank row appears on the
-    // next render once the persisted data updates (blankId is derived from it).
-    if (id === blankId) {
-      const newPair: EnvironmentKvPairData = { ...blankPair, enabled: true, [changedPropertyName]: newValue };
-      if (newValue === EnvironmentKvPairDataType.JSON && newPair.value.trim() === '') {
-        newPair.value = JSON.stringify({});
-      }
-      // Never persist the blank row from a name/value change while it's still empty —
-      // e.g. a blur-flush firing (from the ListBox's autoFocus="last" landing here and
-      // then losing focus, such as when switching to a different environment) without
-      // the user ever having typed. The enabled toggle and type selector are always
-      // deliberate button/menu actions (never blur-triggered), so they should always
-      // commit the row even while name/value are still empty.
-      const isNameOrValueChange = changedPropertyName === 'name' || changedPropertyName === 'value';
-      if (isNameOrValueChange && !newPair.name && !newPair.value) {
-        return;
-      }
-      onChange([...persistedPairs, newPair]);
+    const item = pairsRef.current.find(p => p.id === id) || blankPair;
+    // Editors also report on blur, without any edit. Don't save that: it would enable a disabled
+    // row, or turn the empty blank row into a real one. The other properties are always
+    // deliberate button/menu actions.
+    const isNameOrValueChange = changedPropertyName === 'name' || changedPropertyName === 'value';
+    if (isNameOrValueChange && item[changedPropertyName] === newValue) {
       return;
     }
-    // Mutate the persisted working copy in place so sequential calls (e.g. the secret
-    // type switch, which changes value then type) accumulate onto the same item.
-    const changedItemIdx = persistedPairs.findIndex(p => p.id === id);
-    if (changedItemIdx !== -1) {
-      const changedItem = persistedPairs[changedItemIdx];
-      // A blur-flush (from clicking into a disabled/read-only row's name or value editor and
-      // then clicking away, e.g. into another row) re-fires onChange with the same, unedited
-      // value. Treat that as a no-op rather than force-enabling a row the user never touched.
-      const isNameOrValueChange = changedPropertyName === 'name' || changedPropertyName === 'value';
-      if (isNameOrValueChange && changedItem[changedPropertyName] === newValue) {
-        return;
-      }
-      // enable item since user modifies the item unless manual disable it
-      changedItem['enabled'] = true;
-      changedItem[changedPropertyName] = newValue;
-      // update value to empty object json string when switch to json type and current value is empty string
-      if (newValue === EnvironmentKvPairDataType.JSON && changedItem.value.trim() === '') {
-        changedItem.value = JSON.stringify({});
-      }
+    const patch: Partial<EnvironmentKvPairData> = { [changedPropertyName]: newValue };
+    // update value to empty object json string when switch to json type and current value is empty string
+    if (newValue === EnvironmentKvPairDataType.JSON && item.value.trim() === '') {
+      patch.value = JSON.stringify({});
     }
-    onChange(persistedPairs);
+    handleItemPatch(id, patch);
+  };
+
+  // A value belongs to the type it was typed as. An editor can call back late, after its row
+  // changed type, and plain text must not end up stored in a secret row.
+  const handleValueChange = (id: string, type: EnvironmentKvPairDataType, newValue: string) => {
+    const item = pairsRef.current.find(p => p.id === id) || blankPair;
+    if (item.type === type) {
+      handleItemChange(id, 'value', newValue);
+    }
   };
 
   const handleItemTypeChange = async (id: string, newType: EnvironmentKvPairDataType) => {
@@ -276,26 +303,30 @@ export const EnvironmentKVEditor = ({
           noText: 'Cancel',
           onDone: async (yes: boolean) => {
             if (yes) {
-              handleItemChange(id, 'type', newType);
-              handleItemChange(id, 'isConfidential', true);
               // decrypt and save the value
-              handleItemChange(
-                id,
-                'value',
-                await getRuntime().crypto.decryptSecretValue(originValue, symmetricKey as JsonWebKey),
+              const decryptedValue = await getRuntime().crypto.decryptSecretValue(
+                originValue,
+                symmetricKey as JsonWebKey,
               );
+              handleItemPatch(id, {
+                type: newType,
+                isConfidential: true,
+                // empty value is not valid JSON, use empty object instead
+                value:
+                  newType === EnvironmentKvPairDataType.JSON && decryptedValue.trim() === ''
+                    ? JSON.stringify({})
+                    : decryptedValue,
+              });
             }
           },
         });
       } else if (newType === EnvironmentKvPairDataType.SECRET) {
         // encrypt value if set to secret type
-        handleItemChange(
-          id,
-          'value',
-          await getRuntime().crypto.encryptSecretValue(originValue, symmetricKey as JsonWebKey),
-        );
-        handleItemChange(id, 'type', newType);
-        handleItemChange(id, 'isConfidential', false);
+        handleItemPatch(id, {
+          type: newType,
+          isConfidential: false,
+          value: await getRuntime().crypto.encryptSecretValue(originValue, symmetricKey as JsonWebKey),
+        });
       } else {
         handleItemChange(id, 'type', newType);
       }
@@ -304,17 +335,17 @@ export const EnvironmentKVEditor = ({
 
   const handleAddItem = (id?: string) => {
     const newPair = createNewPair();
-    const insertIdx = id ? persistedPairs.findIndex(d => d.id === id) : persistedPairs.length - 1;
-    const next = [...persistedPairs];
+    const insertIdx = id ? pairsRef.current.findIndex(d => d.id === id) : pairsRef.current.length - 1;
+    const next = [...pairsRef.current];
     next.splice(insertIdx === -1 ? next.length : insertIdx + 1, 0, newPair);
-    onChange(next);
+    savePairs(next);
   };
 
   const handleDeleteItem = (id: string) => {
     // Drop the deleted row's cached undo history (keyed on the pair id) so its
     // ephemeral entries don't linger in the shared cache.
     purgeCachedEditorStates(key => key.includes(id));
-    onChange(persistedPairs.filter(d => d.id !== id));
+    savePairs(pairsRef.current.filter(d => d.id !== id));
   };
 
   const checkValidJSONString = (input: string) => {
@@ -333,7 +364,10 @@ export const EnvironmentKVEditor = ({
     const itemError = kvPairError.find(p => p.id === id);
     const hasItemWithSameNameAfter =
       name !== '' && kvPairs.slice(itemIndex + 1).some(pair => pair.name.trim() === name.trim() && pair.enabled);
-    const isValidJSONString = checkValidJSONString(value);
+    // secret value is encrypted, check its decrypted value instead (undefined until decrypted)
+    const valueForTypeCheck = type === EnvironmentKvPairDataType.SECRET ? decryptedValues[id] : value;
+    const canSwitchToJSON =
+      valueForTypeCheck !== undefined && (valueForTypeCheck.trim() === '' || checkValidJSONString(valueForTypeCheck));
     return (
       <>
         {!disabled && (
@@ -395,7 +429,7 @@ export const EnvironmentKVEditor = ({
                 enabled={enabled && !disabled}
                 placeholder="Input Value"
                 value={value.toString()}
-                onChange={newValue => handleItemChange(id, 'value', newValue)}
+                onChange={newValue => handleValueChange(id, type, newValue)}
               />
             ) : (
               <OneLineEditor
@@ -404,7 +438,7 @@ export const EnvironmentKVEditor = ({
                 placeholder={'Input Value'}
                 defaultValue={value.toString()}
                 readOnly={!enabled || disabled}
-                onChange={newValue => handleItemChange(id, 'value', newValue)}
+                onChange={newValue => handleValueChange(id, type, newValue)}
               />
             ))}
           {type === EnvironmentKvPairDataType.JSON && (
@@ -428,7 +462,7 @@ export const EnvironmentKVEditor = ({
                         if (err) {
                           modalRef.setError(err);
                         } else {
-                          handleItemChange(id, 'value', value);
+                          handleValueChange(id, type, value);
                         }
                       } catch (error) {
                         modalRef.setError(error.message);
@@ -450,11 +484,16 @@ export const EnvironmentKVEditor = ({
               placeholder="Input Secret"
               value={decryptedValues[id] ?? ''}
               onChange={async newValue => {
+                // The cell is empty until the secret is decrypted, or when it can't be. Losing focus
+                // then must not overwrite the secret with nothing.
+                if (newValue === '' && decryptedValues[id] === undefined) {
+                  return;
+                }
                 const encryptedValue = await getRuntime().crypto.encryptSecretValue(
                   newValue,
                   symmetricKey as JsonWebKey,
                 );
-                handleItemChange(id, 'value', encryptedValue);
+                handleValueChange(id, type, encryptedValue);
               }}
             />
           )}
@@ -500,7 +539,7 @@ export const EnvironmentKVEditor = ({
                 selectionMode="single"
                 selectedKeys={[type]}
                 // Only valid json string or empty string allowed to convert to JSON type
-                disabledKeys={isValidJSONString || value.trim() === '' ? [] : [EnvironmentKvPairDataType.JSON]}
+                disabledKeys={canSwitchToJSON ? [] : [EnvironmentKvPairDataType.JSON]}
                 items={kvPairItemTypes}
               >
                 {item => (
@@ -540,7 +579,7 @@ export const EnvironmentKVEditor = ({
             doneMessage=""
             ariaLabel="Delete Row"
             tabIndex={-1}
-            // The blank row is never part of persistedPairs, so deleting it can never do
+            // The blank row is never part of pairs, so deleting it can never do
             // anything — always disable it rather than leave a delete button that silently
             // no-ops when clicked and confirmed.
             disabled={disabled || isBlank}
@@ -581,9 +620,9 @@ export const EnvironmentKVEditor = ({
           <Icon icon="plus" /> Add
         </Button>
         <PromptButton
-          disabled={disabled || persistedPairs.length === 0}
+          disabled={disabled || pairs.length === 0}
           onClick={() => {
-            onChange([]);
+            savePairs([]);
           }}
           ariaLabel="Delete All"
           className="flex h-full items-center justify-center gap-2 px-4 py-1 text-xs text-(--color-font) ring-1 ring-transparent transition-all hover:bg-(--hl-xs) focus:ring-(--hl-md) focus:ring-inset aria-pressed:bg-(--hl-sm)"
@@ -597,7 +636,7 @@ export const EnvironmentKVEditor = ({
         selectionMode="none"
         disallowTypeAhead
         dragAndDropHooks={dragAndDropHooks}
-        dependencies={[kvPairError, data, symmetricKey, blankId, decryptedValues]}
+        dependencies={[kvPairError, pairs, symmetricKey, blankId, decryptedValues]}
         className="h-full w-full overflow-y-auto p-(--padding-sm)"
         items={kvPairs}
       >

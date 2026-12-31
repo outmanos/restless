@@ -269,9 +269,9 @@ describe('deepStrict on a request-like composite schema', () => {
     }
     // The discriminated union has no matching discriminator, and the permissive `z.object({})`
     // fallback is strict too now, so it rejects the unrecognized `type`/`apiKey` keys instead of
-    // silently stripping them -- both branches fail, surfacing as one `invalid_union` issue.
+    // silently stripping them. Zod reports the keys from that closest branch.
     const authIssue = result.error.issues.find(issue => issue.path[0] === 'authentication');
-    expect(authIssue?.code).toBe('invalid_union');
+    expect(authIssue).toMatchObject({ code: 'unrecognized_keys', keys: ['type', 'apiKey'] });
   });
 
   it('omit and extend should preserve strictness', () => {

@@ -354,50 +354,50 @@ type RequestGroup = z.input<typeof RequestGroupSchema> & {
 const RequestGroupWithChildrenSchema: z.ZodType<RequestGroup> = RequestGroupSchema.extend({
   children: z.lazy(() => RequestCollectionSchema).optional(),
   // These undefined properties are added to differentiate between the different types of children in the union
-  method: z.undefined(),
-  url: z.undefined(),
-  parameters: z.undefined(),
-  pathParameters: z.undefined(),
+  method: z.undefined().optional(),
+  url: z.undefined().optional(),
+  parameters: z.undefined().optional(),
+  pathParameters: z.undefined().optional(),
 });
 
 /**
- * NOTE: this is a plain union, not a discriminated one, so branch order and the `z.undefined()`
+ * NOTE: this is a plain union, not a discriminated one, so branch order and the `z.undefined().optional()`
  * guards below are what keep the request types apart. Any key unique to the WebSocket or the
- * Socket.IO branch must also be added as `z.undefined()` to the other one, otherwise an item
+ * Socket.IO branch must also be added as `z.undefined().optional()` to the other one, otherwise an item
  * without a `meta.id` prefix to discriminate on matches the wrong branch and loses that key.
  */
 export const RequestCollectionSchema = z
   .union([
     GRPCRequestSchema.extend({
       // These undefined properties are added to differentiate between the different types of children in the union
-      children: z.undefined(),
-      method: z.undefined(),
+      children: z.undefined().optional(),
+      method: z.undefined().optional(),
     }),
     RequestSchema.extend({
       // These undefined properties are added to differentiate between the different types of children in the union
-      children: z.undefined(),
+      children: z.undefined().optional(),
     }),
     WebsocketRequestSchema.extend({
       // These undefined properties are added to differentiate between the different types of children in the union
-      children: z.undefined(),
-      method: z.undefined(),
+      children: z.undefined().optional(),
+      method: z.undefined().optional(),
       // Socket.IO-only keys. Without these guards a Socket.IO item that has no `meta` matches
       // this branch and silently loses them, because z.object strips unknown keys.
-      eventListeners: z.undefined(),
+      eventListeners: z.undefined().optional(),
       body: WebsocketRequestBodySchema.extend({
-        eventName: z.undefined(),
-        ack: z.undefined(),
-        args: z.undefined(),
+        eventName: z.undefined().optional(),
+        ack: z.undefined().optional(),
+        args: z.undefined().optional(),
       }).optional(),
     }),
     SocketIORequestSchema.extend({
       // These undefined properties are added to differentiate between the different types of children in the union
-      children: z.undefined(),
-      method: z.undefined(),
+      children: z.undefined().optional(),
+      method: z.undefined().optional(),
       body: SocketIORequestBodySchema.extend({
-        name: z.undefined(),
-        value: z.undefined(),
-        mode: z.undefined(),
+        name: z.undefined().optional(),
+        value: z.undefined().optional(),
+        mode: z.undefined().optional(),
       }).optional(),
     }),
     RequestGroupWithChildrenSchema,

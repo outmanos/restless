@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -178,7 +178,9 @@ describe('resolveChosenBackup', () => {
     const made = await createBackup();
     const shouted = path.join(dataPath, 'backups', made.name).replace('backups', 'BACKUPS');
     await expect(resolveChosenBackup(shouted, 'linux')).rejects.toThrow('inside the backups folder');
-    // On Windows the folder would be found. The name check is what is under test here.
-    await expect(resolveChosenBackup(shouted, 'win32')).rejects.toThrow(/ENOENT|no such file/);
+    // The name check passes, so the outcome depends on whether this file system finds the folder.
+    await (existsSync(shouted)
+      ? expect(resolveChosenBackup(shouted, 'win32')).resolves.toBe(made.name)
+      : expect(resolveChosenBackup(shouted, 'win32')).rejects.toThrow(/ENOENT|no such file/));
   });
 });

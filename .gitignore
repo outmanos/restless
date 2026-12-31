@@ -42,3 +42,5 @@ final.cpp
 insomnia.ico
 final.rc
 .tmp*
+__pycache__/
+*.pyc

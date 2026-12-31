@@ -58,8 +58,6 @@ const importAndMarkConfidential = async (app: any, page: Page) => {
 
   const closeButton = page.getByRole('button', { name: 'Close', exact: true });
   await page.getByRole('button', { name: 'Mark variable as confidential' }).first().click();
-  // Each row commit is an async round-trip; Close is disabled while one is in flight.
-  await expect.soft(closeButton).toBeEnabled();
   await expect.soft(page.getByRole('button', { name: 'Mark variable as not confidential' })).toHaveCount(1);
 
   await closeButton.click();

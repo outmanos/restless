@@ -21,6 +21,7 @@ Why things are the way they are.
 | A split collection, if built, uses a document type in a namespace restless owns | Kong could define the next `collection.insomnia.rest` number differently, and older clients must refuse a file they would otherwise open with items missing |
 | Files keep the plain `.yaml` extension | A custom extension would be an invented file type, and `.rl` already belongs to Ragel. A file is recognized by its `type` field, as an OpenAPI file is by `openapi` |
 | Keep Nunjucks for templates | Template tags, plugins and existing collections depend on it, and it has filters and logic. Bruno's `{{var}}` becomes `{{ _.var }}` on import, and should convert back on `.bru` export |
+| Stored secrets are encrypted on disk, on by default, with a switch to turn it off | Safe without setup, and your data stays yours to read. Insomnia has no switch |
 
 ## Open questions
 

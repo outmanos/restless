@@ -1,0 +1,9 @@
+#!/bin/sh
+# Check the ticket files when the backlog or its tool is staged.
+staged=$(git diff --cached --name-only --diff-filter=ACMRD)
+if printf '%s\n' "$staged" | grep -Eq '^(docs/tickets/|tools/tickets\.py)'; then
+    py=python3
+    "$py" -c '' >/dev/null 2>&1 || py=python
+    PYTHONUTF8=1 "$py" tools/tickets.py check >/dev/null || { echo "pre-commit: the tickets do not check; see above" >&2; exit 1; }
+fi
+exit 0

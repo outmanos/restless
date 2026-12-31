@@ -9,6 +9,8 @@ export default defineConfig({
   test: {
     setupFiles: ['./setup-vitest.ts'],
     hideSkippedTests: true,
+    // The default of 5 seconds is too short on Windows, where the whole suite keeps every core busy
+    testTimeout: 30_000,
     env: {
       INSOMNIA_DATA_PATH: tmpdir(),
     },

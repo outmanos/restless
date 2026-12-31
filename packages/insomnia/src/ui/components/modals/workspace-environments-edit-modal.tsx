@@ -76,6 +76,15 @@ export const WorkspaceEnvironmentsEditModal = ({
   const deleteEnvironmentFetcher = useEnvironmentDeleteActionFetcher();
   const updateEnvironmentFetcher = useEnvironmentUpdateActionFetcher();
   const duplicateEnvironmentFetcher = useEnvironmentDuplicateActionFetcher();
+  // Clicking Close right after typing starts a save with that same click. Disabling the button
+  // while saving would cancel the click, so remember it and close once the save is done.
+  const isSaving = updateEnvironmentFetcher.state !== 'idle';
+  const [isCloseRequested, setIsCloseRequested] = useState(false);
+  useEffect(() => {
+    if (isCloseRequested && !isSaving) {
+      onClose();
+    }
+  }, [isCloseRequested, isSaving, onClose]);
   const { toggleEnvironmentType } = useToggleEnvironmentType();
 
   const { baseEnvironment, activeEnvironment, subEnvironments, activeWorkspaceMeta } = routeData;
@@ -556,9 +565,8 @@ export const WorkspaceEnvironmentsEditModal = ({
                   </p>
                 </div>
                 <Button
-                  onPress={close}
-                  isDisabled={updateEnvironmentFetcher.state !== 'idle'}
-                  className="rounded-xs border border-solid border-(--hl-md) px-3 py-2 text-(--color-font) transition-colors hover:no-underline aria-disabled:opacity-50"
+                  onPress={() => setIsCloseRequested(true)}
+                  className="rounded-xs border border-solid border-(--hl-md) px-3 py-2 text-(--color-font) transition-colors hover:no-underline"
                 >
                   Close
                 </Button>

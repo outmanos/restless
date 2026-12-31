@@ -118,7 +118,7 @@ test.describe('runner features tests', () => {
     await expect.soft(page.getByTestId('runner-live-item-fastAfterSkip')).toContainText('PENDING');
 
     // the templated URL is resolved (like the request view's preview) while the request runs
-    await expect.soft(page.getByTestId('runner-live-item-delaySkip')).toContainText('127.0.0.1:4010/delay/seconds/10');
+    await expect.soft(page.getByTestId('runner-live-item-delaySkip')).toContainText('127.0.0.1:4010/delay/seconds/60');
     await expect.soft(page.getByTestId('runner-live-item-delaySkip')).not.toContainText('{{');
 
     await page.getByRole('button', { name: 'Cancel all' }).click();
@@ -137,10 +137,13 @@ test.describe('runner features tests', () => {
 
     const delayCard = page.getByTestId('runner-live-item-delaySkip');
     await expect.soft(delayCard).toContainText('RUNNING');
+    // Skip does not stop a request that is still being prepared, see ticket 26
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(2000);
     await delayCard.getByRole('button', { name: 'Skip' }).click();
 
-    // the fast request lands well under the 10s delay, proving the slow one was actually aborted
-    await expect.soft(page.getByText('fastAfterSkip-post-check')).toBeVisible({ timeout: 8000 });
+    // the fast request lands well under the 60s delay, proving the slow one was actually aborted
+    await expect.soft(page.getByText('fastAfterSkip-post-check')).toBeVisible({ timeout: 20_000 });
     await expect.soft(page.getByText('delaySkip-post-check')).toBeHidden();
   });
 

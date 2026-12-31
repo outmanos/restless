@@ -112,6 +112,28 @@ describe('migrateRepoStructureIfNeeded', () => {
     expect(content).toBe('name: My Workspace\n');
   });
 
+  it('refuses to write a workspace export into the .git directory', async () => {
+    const { getInsomniaV5DataExport } = await import('../../../common/insomnia-v5');
+    vi.mocked(getInsomniaV5DataExport).mockResolvedValue('name: Hook\n');
+
+    await services.gitRepository.create({ _id: 'git_repo_i' });
+    await services.project.create({ _id: 'proj_i', name: 'Test Project' });
+    const workspace = await services.workspace.create({
+      _id: 'wrk_i',
+      name: 'Hook',
+      parentId: 'proj_i',
+      scope: 'collection',
+    });
+    const meta = await services.workspaceMeta.getOrCreateByParentId(workspace._id);
+    await services.workspaceMeta.update(meta, { gitFilePath: '.git/hooks/pre-commit.yaml' });
+
+    const { logs, logger } = makeLogger();
+    await migrateRepoStructureIfNeeded(baseDir, 'proj_i', 'git_repo_i', logger);
+
+    expect(await fileExists(path.join(baseDir, '.git', 'hooks', 'pre-commit.yaml'))).toBe(false);
+    expect(logs.some(l => l.includes('Skipping unsafe gitFilePath'))).toBe(true);
+  });
+
   // Regression: gitFilePath is derived from an imported workspace/collection
   // name, which isn't sanitized against path separators. If a symlinked
   // directory sits under baseDir (e.g. left over from an earlier state), a

@@ -172,6 +172,24 @@ export const fsClient = (basePath: string, onBlockedWrite?: BlockedWriteHandler)
       return fn(modifiedPath, ...args);
     };
 
+  // git makes its pack files read-only and names them after their content. isomorphic-git writes a pack it
+  // fetched again over the existing one, which fails, although the file already is what it wants to write.
+  const writeFile = wrapFollowsLeaf(fs.promises.writeFile, 'write');
+  const writeFileOrKeepPack = async (filePath: string, ...args: any[]) => {
+    try {
+      return await writeFile(filePath, ...args);
+    } catch (err) {
+      const isDenied = err.code === 'EACCES' || err.code === 'EPERM';
+      if (isDenied && /(^|[\\/])\.git[\\/]objects[\\/]pack[\\/]pack-[\da-f]+\.(pack|idx)$/.test(filePath)) {
+        const leaf = await fs.promises.lstat(await resolveOrReport(filePath)).catch(() => null);
+        if (leaf?.isFile() && leaf.size > 0) {
+          return;
+        }
+      }
+      throw err;
+    }
+  };
+
   const wrapSymlink =
     (fn: typeof fs.promises.symlink) =>
     async (filePath: string, target: string, ...args: any[]) => {
@@ -185,7 +203,7 @@ export const fsClient = (basePath: string, onBlockedWrite?: BlockedWriteHandler)
   return {
     promises: {
       readFile: wrapFollowsLeaf(fs.promises.readFile, 'read'),
-      writeFile: wrapFollowsLeaf(fs.promises.writeFile, 'write'),
+      writeFile: writeFileOrKeepPack,
       unlink: wrap(fs.promises.unlink),
       readdir: wrap(fs.promises.readdir),
       mkdir: wrap(fs.promises.mkdir),

@@ -10,6 +10,9 @@ export const bundleType = () => process.env.BUNDLE || 'dev';
 
 export const getFixturePath = (fixturePath: string) => path.join(__dirname, '..', 'fixtures', fixturePath);
 
+/** With forward slashes, which Windows accepts too, to put inside a script or a template tag without escaping. */
+export const getFixturePathForScript = (fixturePath: string) => getFixturePath(fixturePath).replaceAll('\\', '/');
+
 export const loadFixture = async (fixturePath: string) => {
   const buffer = await fs.promises.readFile(path.join(__dirname, '..', 'fixtures', fixturePath));
   return buffer.toString('utf8');
@@ -50,7 +53,7 @@ export const INSOMNIA_DATA_PATH = randomDataPath();
 
 // Packaged app paths
 const pathLookup: Record<string, string | Record<string, string>> = {
-  win32: path.join('win-unpacked', 'Insomnia.exe'),
+  win32: path.join('win-unpacked', 'Restless.exe'),
   darwin: path.join('mac-universal', 'Insomnia.app', 'Contents', 'MacOS', 'Insomnia'),
   linux: {
     x64: path.join('linux-unpacked', 'restless'),

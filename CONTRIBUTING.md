@@ -9,6 +9,23 @@ Use [GitHub Issues](https://github.com/outmanos/restless/issues) for bugs and fe
 and closed issues first. Do not report bugs in this fork to Kong, or bugs in Kong's Insomnia here.
 
 Report security problems privately, as described in the [security policy](SECURITY.md).
+## Backlog tickets
+
+Internal work and follow-ups are tracked in [docs/tickets](docs/tickets/README.md). Each ticket is a Markdown file with a checked header and a clear done condition. GitHub Issues remain the public tracker for user bugs and feature requests.
+
+The ticket check runs when ticket files are staged. Enable the repository hooks once per clone:
+
+```text
+git config core.hooksPath .githooks
+```
+
+Common commands:
+
+```text
+python -X utf8 tools/tickets.py list
+python -X utf8 tools/tickets.py index
+python -X utf8 tools/tickets.py check
+```
 
 ## Bug reports
 

@@ -1,9 +1,9 @@
 import { createServer, type Server } from 'node:http';
 
+import { shell } from 'electron';
+
 import { getOauthRedirectUrl } from '~/common/constants';
 import type { DefaultBrowserRedirectParam } from '~/common/misc';
-
-const { shell } = require('electron');
 
 const CALLBACK_PAGE =
   '<!doctype html><title>Authorization complete</title><p>Authorization complete. You can close this tab.</p>';

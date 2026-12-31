@@ -1,13 +1,28 @@
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import decompress from 'decompress';
+import { strFromU8, unzipSync } from 'fflate';
+
+// Sizes come from the archive, and are checked before anything is unpacked
+export const MAX_UNPACKED_BYTES = 512 * 1024 * 1024;
 
 export default async function extractPostmanDataDumpHandler(_event: unknown, dataDumpFilePath: string) {
-  let files: decompress.File[];
+  let files: { path: string; content: string }[];
   try {
-    files = await decompress(dataDumpFilePath, undefined, {
-      filter: (file: { path: string }) => path.extname(file.path) === '.json',
+    let unpackedBytes = 0;
+    const entries = unzipSync(await readFile(dataDumpFilePath), {
+      filter: ({ name, originalSize }) => {
+        if (path.extname(name) !== '.json') {
+          return false;
+        }
+        unpackedBytes += originalSize;
+        if (unpackedBytes > MAX_UNPACKED_BYTES) {
+          throw new Error('it is too large');
+        }
+        return true;
+      },
     });
+    files = Object.entries(entries).map(([name, data]) => ({ path: name, content: strFromU8(data) }));
   } catch (err) {
     return {
       err: `Failed to extract files from the archive, ${err.message}`,
@@ -26,7 +41,7 @@ export default async function extractPostmanDataDumpHandler(_event: unknown, dat
   }
   let archiveJsonData;
   try {
-    archiveJsonData = JSON.parse(archiveJsonFile.data.toString());
+    archiveJsonData = JSON.parse(archiveJsonFile.content);
   } catch {
     return {
       err: 'Failed to parse archive.json file',
@@ -50,11 +65,11 @@ export default async function extractPostmanDataDumpHandler(_event: unknown, dat
         const oriFileName = path.basename(file.path);
         if (id in archiveJsonData.collection) {
           collectionList.push({
-            contentStr: file.data.toString(),
+            contentStr: file.content,
             oriFileName,
           });
         } else if (id in archiveJsonData.environment) {
-          const fileContentStr = file.data.toString();
+          const fileContentStr = file.content;
           const fileJson = JSON.parse(fileContentStr);
           // Set the scope to environment, because it's not set in the file
           fileJson._postman_variable_scope = 'environment';

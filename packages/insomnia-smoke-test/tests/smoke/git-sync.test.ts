@@ -49,6 +49,7 @@ test.describe('Git Sync', () => {
     await expect.soft(page.getByLabel('Unstaged changes').locator('span')).toContainText('collection_1.yaml');
 
     await page.locator('button[name="Stage all changes"]').click();
+    await page.getByRole('heading', { name: /^Staged changes [1-9]/ }).waitFor();
     await page.getByRole('textbox', { name: 'Message' }).click();
     await page.getByRole('textbox', { name: 'Message' }).fill('1');
     await page.getByRole('button', { name: 'Commit', exact: true }).click();
@@ -90,6 +91,7 @@ test.describe('Git Sync', () => {
     await page.getByTestId('git-dropdown').click();
     await page.getByRole('menuitemradio', { name: 'Commit' }).click();
     await page.locator('button[name="Stage all changes"]').click();
+    await page.getByRole('heading', { name: /^Staged changes [1-9]/ }).waitFor();
     await page.getByRole('textbox', { name: 'Message' }).click();
     await page.getByRole('textbox', { name: 'Message' }).fill('commit 1');
     await page.getByRole('button', { name: 'Commit', exact: true }).click();
@@ -123,8 +125,10 @@ test.describe('Git Sync', () => {
     await page.getByTestId('git-dropdown').click();
     await page.getByRole('menuitemradio', { name: 'Commit' }).click();
     await page.locator('button[name="Stage all changes"]').click();
+    await page.getByRole('heading', { name: /^Staged changes [1-9]/ }).waitFor();
     await page.getByRole('textbox', { name: 'Message' }).fill('push test commit');
     await page.getByRole('button', { name: 'Commit', exact: true }).click();
+    await page.getByRole('heading', { name: 'Commit Changes' }).waitFor({ state: 'hidden' });
 
     await page.getByTestId('git-dropdown').click();
     await page.getByRole('menuitemradio', { name: 'Push' }).click();

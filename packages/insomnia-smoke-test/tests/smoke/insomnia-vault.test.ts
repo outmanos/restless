@@ -52,6 +52,8 @@ test.describe('Check vault used in environment', () => {
     await page.getByPlaceholder('Enter a name for your Environment').fill('New Global Vault Environment');
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     await page.getByTestId('AddPrivateSubEnvironment').click();
+    // move away, or the button's tooltip covers the new row
+    await page.mouse.move(0, 0);
     // activate created private environment
     await page.getByRole('grid', { name: 'Environments' }).getByText('New Environment').click();
 
@@ -140,6 +142,7 @@ test.describe('Check vault used in environment', () => {
     // allow vault to be accessed by the request
     await page.getByTestId('settings-button').click();
     await page.getByTestId('preferences').waitFor();
+    await page.getByRole('tab', { name: 'Security' }).click();
     await page.locator('text=Enable vault in scripts').click();
     await page.locator('.app').press('Escape');
 
@@ -156,6 +159,8 @@ test.describe('Check vault used in environment', () => {
     await insomnia.navigationSidebar.requestRow('legacy-array-vault').click({
       modifiers: ['ControlOrMeta'],
     });
+    // wait for the switch, so that Send applies to this request
+    await expect.soft(insomnia.navigationSidebar.requestRow('legacy-array-vault')).toHaveAttribute('data-selected', 'true');
 
     // Wait for tab appear
     await expect.soft(page.getByLabel('Restless Tabs').getByText('legacy-array-vault', { exact: true })).toBeVisible();
@@ -176,6 +181,8 @@ test.describe('Check vault used in environment', () => {
     await insomnia.navigationSidebar.requestRow('legacy-object-vault').click({
       modifiers: ['ControlOrMeta'],
     });
+    // wait for the switch, so that Send applies to this request
+    await expect.soft(insomnia.navigationSidebar.requestRow('legacy-object-vault')).toHaveAttribute('data-selected', 'true');
     await expect.soft(page.getByLabel('Restless Tabs').getByText('legacy-object-vault', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Send' }).click();
     await expect.soft(page.locator('[data-testid="response-status-tag"]:visible')).toContainText('200');
@@ -194,11 +201,61 @@ test.describe('Check vault used in environment', () => {
     await insomnia.navigationSidebar.requestRow('legacy-invalid-vault').click({
       modifiers: ['ControlOrMeta'],
     });
+    // wait for the switch, so that Send applies to this request
+    await expect.soft(insomnia.navigationSidebar.requestRow('legacy-invalid-vault')).toHaveAttribute('data-selected', 'true');
     await expect
       .soft(page.getByLabel('Restless Tabs').getByText('legacy-invalid-vault', { exact: true }))
       .toBeVisible();
     await page.getByRole('button', { name: 'Send' }).click(); // Expect to see error message
     await expect.soft(page.getByText('Unexpected Request Failure')).toBeVisible();
     await expect.soft(page.getByText('Error: vault is a reserved')).toBeVisible();
+  });
+
+  test('switch JSON item to secret and back in global private sub environment', async ({ page, insomnia }) => {
+    const pageErrors: Error[] = [];
+    page.on('pageerror', error => pageErrors.push(error));
+
+    // create new global private environment from the sidebar project dropdown
+    await insomnia.navigationSidebar.selectProjectDropdownOption({
+      projectName: 'My Project',
+      actionName: 'Environment',
+    });
+    await page.getByPlaceholder('Enter a name for your Environment').fill('JSON To Secret Environment');
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+    await page.getByTestId('AddPrivateSubEnvironment').click();
+    // move away, or the button's tooltip covers the new row
+    await page.mouse.move(0, 0);
+    await page.getByRole('grid', { name: 'Environments' }).getByText('New Environment').click();
+
+    const kvTable = page.getByRole('listbox', { name: 'Environment Key Value Pair' });
+    const firstRow = kvTable.getByRole('option').first();
+    const firstKey = firstRow.getByTestId('OneLineEditor').first();
+    await firstKey.click();
+    await page.keyboard.type('jsonKey');
+    await expect.soft(firstKey).toContainText('jsonKey');
+
+    // switch to JSON type, the empty value becomes {}
+    await firstRow.getByRole('button', { name: 'Type Selection' }).click({ delay: 200 });
+    await page.getByRole('menuitemradio', { name: 'JSON' }).click();
+    await expect.soft(firstRow.getByText('Click to Edit')).toBeVisible();
+
+    // switch JSON to Secret
+    await firstRow.getByRole('button', { name: 'Type Selection' }).click({ delay: 200 });
+    await page.getByRole('menuitemradio', { name: 'Secret' }).click();
+    await expect.soft(firstRow.getByRole('button', { name: 'Type Selection' })).toHaveText('Secret');
+    await expect.soft(firstRow.locator('.fa-eye-slash')).toBeVisible();
+    // the original JSON value is kept as the decrypted secret value
+    await firstRow.locator('.fa-eye-slash').click();
+    await expect.soft(firstRow.getByTestId('OneLineEditor').nth(1)).toContainText('{}');
+
+    // switch Secret back to JSON
+    await firstRow.getByRole('button', { name: 'Type Selection' }).click({ delay: 200 });
+    await expect.soft(page.getByRole('menuitemradio', { name: 'JSON' })).toBeEnabled();
+    await page.getByRole('menuitemradio', { name: 'JSON' }).click();
+    await page.getByRole('button', { name: 'Change', exact: true }).click();
+    await expect.soft(firstRow.getByRole('button', { name: 'Type Selection' })).toHaveText('JSON');
+    await expect.soft(firstRow.getByText('Click to Edit')).toBeVisible();
+
+    expect.soft(pageErrors).toEqual([]);
   });
 });

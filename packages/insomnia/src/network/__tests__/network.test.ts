@@ -1,5 +1,6 @@
 // @ts-nocheck
 import fs from 'node:fs';
+import os from 'node:os';
 import nodePath from 'node:path';
 
 import { models, services } from 'insomnia-data';
@@ -17,6 +18,9 @@ import { _getAwsAuthHeaders } from '../../network/parse-header-strings';
 import { DEFAULT_BOUNDARY } from '../multipart-constants';
 import * as networkUtils from '../network';
 import { getAuthQueryParams, getSetCookiesFromResponseHeaders } from '../network';
+
+// The folder must exist on every system, and Windows has no /tmp
+const timelinePath = nodePath.join(os.tmpdir(), 'res_id');
 
 const getRenderedRequest = async (args: Parameters<typeof getRenderedRequestAndContext>[0]) =>
   (await getRenderedRequestAndContext(args)).request;
@@ -109,7 +113,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       settings,
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -188,7 +192,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       settings,
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -292,7 +296,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       settings,
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -357,7 +361,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       settings,
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -442,7 +446,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       settings,
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -507,7 +511,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       settings,
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -551,7 +555,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       settings,
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -594,7 +598,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       settings,
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -638,7 +642,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       settings,
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -743,7 +747,7 @@ describe('sendCurlAndWriteTimeline()', () => {
       [],
       undefined,
       { ...settings, validateSSL: false },
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     const bodyBuffer = await services.helpers.getResponseBodyBuffer(response);
@@ -802,7 +806,7 @@ describe('sendCurlAndWriteTimeline()', () => {
         ...settings,
         preferredHttpVersion: HttpVersions.V1_0,
       },
-      '/tmp/res_id',
+      timelinePath,
       'res_id',
     );
     expect(JSON.parse(String(await services.helpers.getResponseBodyBuffer(responseV1))).options.HTTP_VERSION).toBe(

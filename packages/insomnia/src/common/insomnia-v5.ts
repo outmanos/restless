@@ -1238,6 +1238,12 @@ export async function getInsomniaV5DataExport({
     ): Extract<InsomniaFile, { type: 'collection.insomnia.rest/5.0' }>['environments'] {
       const baseEnvironment = resources.find(environment => environment.parentId.startsWith('wrk_'));
 
+      // The section is optional, so a file written by hand can lack it. Failing here would keep every edit
+      // out of that file. Not for MCP files: rewriting one still loses parts of its request.
+      if (resources.length === 0 && (workspace?.scope === 'collection' || workspace?.scope === 'design')) {
+        return undefined;
+      }
+
       if (!baseEnvironment) {
         throw new Error('Base environment not found');
       }
