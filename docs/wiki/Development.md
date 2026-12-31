@@ -24,6 +24,7 @@ On Linux, install the libcurl and font packages listed in the [README](https://g
 | `npm test` | Run unit tests |
 | `npm run app-build` | Production build |
 | `npm run app-package` | Build installers |
+| `tools/install-local.sh` | Build and install for your user on Linux, without root. Run again to update, `--rollback` to go back |
 
 ## Conventions
 
