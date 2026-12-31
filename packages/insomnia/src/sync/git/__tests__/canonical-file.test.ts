@@ -103,17 +103,25 @@ describe('canonical-file', () => {
 
     it('returns content it cannot replay unchanged', async () => {
       const notInsomnia = 'extends: spectral:oas\n';
-      // The export needs a base environment, which this environment file doesn't have
-      const emptyEnvironment = `type: environment.insomnia.rest/5.0
-name: Empty
+      // The export needs a base environment, which this MCP client file doesn't have
+      const mcpClient = `type: mcpClient.insomnia/5.0
+name: MCP
 meta:
-  id: wrk_env
+  id: wrk_mcp
   created: 1000
   modified: 1000
+mcpRequest:
+  name: MCP
+  url: npx server
+  transportType: stdio
+  meta:
+    id: mcp-req_1
+    created: 1000
+    modified: 1000
 `;
 
       expect(await canonicalizeInsomniaFileContent(notInsomnia)).toBe(notInsomnia);
-      expect(await canonicalizeInsomniaFileContent(emptyEnvironment)).toBe(emptyEnvironment);
+      expect(await canonicalizeInsomniaFileContent(mcpClient)).toBe(mcpClient);
     });
 
     it('returns content unchanged when the replay fills in an entity it does not have', async () => {

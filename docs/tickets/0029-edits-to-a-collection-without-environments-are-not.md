@@ -22,4 +22,4 @@ Editing such a collection writes the file, and a failed export is shown to the u
 
 ## Result
 
-Fixed in 0.2.9. The export leaves the section out when a collection, design document or MCP client has no environments. A test on Windows had shown that a later pull silently replaced the unsaved edit. One workspace that cannot be exported no longer stops the others from being written. A failed export is still only logged.
+Fixed in 0.2.9. The export leaves the section out when a collection or design document has no environments. MCP client files are left as they were, see ticket 30. A test on Windows had shown that a later pull silently replaced the unsaved edit. One workspace that cannot be exported no longer stops the others from being written. A failed export is still only logged.

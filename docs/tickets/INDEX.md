@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 18 · continuous: 1 · blocked: 0 · parked: 1 · done: 9 · wontfix: 0
+open: 19 · continuous: 1 · blocked: 0 · parked: 1 · done: 9 · wontfix: 0
 
 ## Open
 
@@ -16,6 +16,7 @@ open: 18 · continuous: 1 · blocked: 0 · parked: 1 · done: 9 · wontfix: 0
 | 13 | [Keep open tabs right after moving a request or collection](0013-keep-open-tabs-right-after-moving-a-request-or-col.md) | desktop | all | medium |
 | 25 | [Move the desktop app from Electron to Tauri](0025-move-the-desktop-app-from-electron-to-tauri.md) | desktop | all | medium |
 | 27 | [Small display flaws seen in 0.2.9](0027-small-display-flaws-seen-in-0-2-9.md) | desktop | all | later |
+| 30 | [MCP client files lose data when Restless rewrites them](0030-mcp-client-files-lose-data-when-restless-rewrites.md) | desktop | all | high |
 | 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
 | 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
 | 14 | [Say why code generation failed](0014-say-why-code-generation-failed.md) | requests | all | medium |

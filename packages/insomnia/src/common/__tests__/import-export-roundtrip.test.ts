@@ -92,7 +92,7 @@ describe('import/export round-trip is deterministic on real exports', () => {
     const [secondExport] = await importThenExport(firstExport);
 
     expect(normalize(parse(secondExport))).toEqual(normalize(parse(firstExport)));
-  }, 30_000);
+  });
 
   it('never wraps a design-doc spec in the Insomnia v5 envelope', async () => {
     const designFixtures = fixtures.filter(f => fs.readFileSync(path.join(FIXTURE_DIR, f), 'utf8').startsWith('type: spec.insomnia.rest/5.0'));

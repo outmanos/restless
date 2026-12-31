@@ -1239,8 +1239,8 @@ export async function getInsomniaV5DataExport({
       const baseEnvironment = resources.find(environment => environment.parentId.startsWith('wrk_'));
 
       // The section is optional, so a file written by hand can lack it. Failing here would keep every edit
-      // out of that file. An environment file is nothing without it, and environments without a base are a fault.
-      if (!baseEnvironment && resources.length === 0 && workspace?.scope !== 'environment') {
+      // out of that file. Not for MCP files: rewriting one still loses parts of its request.
+      if (resources.length === 0 && (workspace?.scope === 'collection' || workspace?.scope === 'design')) {
         return undefined;
       }
 
