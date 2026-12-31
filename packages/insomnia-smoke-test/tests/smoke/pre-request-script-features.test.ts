@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { expect, type Locator } from '@playwright/test';
 
-import { getFixturePathForScript, loadFixture } from '../../playwright/paths';
+import { getFixturePath, getFixturePathForScript, loadFixture } from '../../playwright/paths';
 import { test } from '../../playwright/test';
 
 test.describe('pre-request features tests', () => {
@@ -431,7 +431,7 @@ test.describe('pre-request features tests', () => {
 
     await page.getByTestId('settings-button').click();
     await page.getByRole('tab', { name: 'Security' }).click();
-    await page.getByTestId('dataFolders').fill(getFixturePathForScript('fake.pfx'));
+    await page.getByTestId('dataFolders').fill(getFixturePath('fake.pfx'));
     await page.getByTestId('dataFolders-btn').click();
     await expect.soft(page.getByText('fake.pfx')).toBeVisible();
 

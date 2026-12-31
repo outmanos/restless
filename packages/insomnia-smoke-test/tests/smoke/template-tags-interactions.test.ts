@@ -4,7 +4,7 @@ import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
 import type { InsomniaApp } from '../../playwright/pages';
-import { getFixturePathForScript, loadFixture } from '../../playwright/paths';
+import { getFixturePath, getFixturePathForScript, loadFixture } from '../../playwright/paths';
 import { test } from '../../playwright/test';
 
 interface TemplateTagTestCase {
@@ -86,7 +86,7 @@ test('All built-in template tags render their expected preview value', async ({ 
   await insomnia.navigationSidebar.requestRow('Common Tag').waitFor();
   await page.getByTestId('settings-button').click();
   await page.getByRole('tab', { name: 'Security' }).click();
-  await page.getByTestId('dataFolders').fill(getFixturePathForScript('files/template-file.txt'));
+  await page.getByTestId('dataFolders').fill(getFixturePath('files/template-file.txt'));
   await page.getByTestId('dataFolders-btn').click();
   await page.locator('.app').press('Escape');
 
