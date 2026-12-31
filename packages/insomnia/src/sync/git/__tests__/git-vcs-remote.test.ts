@@ -172,6 +172,36 @@ describe('GitVCS against a real git server', () => {
     expect(conflicts[0].key).toBe('a.yaml');
   });
 
+  it('commits, pushes and pulls in a repository cloned by git, whose packs are read-only', async () => {
+    fs.mkdirSync(path.dirname(work), { recursive: true });
+    // Not execFileSync: the server runs in this process, and has to answer
+    await new Promise<void>((resolve, reject) =>
+      spawn('git', ['-c', 'fetch.unpackLimit=1', 'clone', '-q', url, work], { env: gitEnv }).on('close', code =>
+        code ? reject(new Error(`git clone failed: ${code}`)) : resolve(),
+      ),
+    );
+    const packDir = path.join(work, '.git', 'objects', 'pack');
+    const packs = () => fs.readdirSync(packDir).filter(name => name.endsWith('.pack'));
+    expect(packs()).toHaveLength(1);
+    const packFile = path.join(packDir, packs()[0]);
+    const before = fs.readFileSync(packFile);
+    expect(fs.statSync(packFile).mode & 0o222).toBe(0);
+    await vcs.init({ repoId: 'git_1', uri: url, directory: '.', gitDirectory: '.git', fs: fsClient(work) });
+
+    await commitHere('a.yaml', collection('ours'));
+    expect(await vcs.log({ depth: 35 })).toHaveLength(2);
+    expect(await vcs.canPush()).toBe(true);
+    await vcs.push();
+    expect(git(bare, ['show', 'main:a.yaml'])).toBe(collection('ours').trim());
+
+    git(other, ['pull', '-q', 'origin', 'main']);
+    commitElsewhere('a.yaml', collection('theirs'));
+    expect(await vcs.pullWithConflictSupport()).toEqual({ success: true });
+    expect(fs.readFileSync(path.join(work, 'a.yaml'), 'utf8')).toBe(collection('theirs'));
+    expect(fs.readFileSync(packFile).equals(before)).toBe(true);
+    git(work, ['fsck', '--strict']);
+  });
+
   it('uses the default branch of the remote for a new repository', async () => {
     git(bare, ['branch', '-m', 'main', 'trunk']);
     await vcs.init({

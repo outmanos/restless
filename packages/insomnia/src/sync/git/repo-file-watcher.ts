@@ -544,7 +544,8 @@ class RepoFileWatcher {
         });
 
         if (!yamlContent?.trim()) {
-          return;
+          // Only this workspace could not be exported, the others still have to be written
+          continue;
         }
 
         const hash = contentHash(yamlContent);

@@ -256,6 +256,21 @@ spec:
       });
     });
 
+    it.each(['collection', 'design'] as const)('exports a %s without environments', async scope => {
+      const workspace = await services.workspace.create({ _id: `wrk_no_env_${scope}`, name: 'No Env', scope });
+      await services.request.create({ _id: `req_no_env_${scope}`, name: 'Renamed', parentId: workspace._id });
+      if (scope === 'design') {
+        await services.apiSpec.getOrCreateForParentId(workspace._id, { contents: '{}', contentType: 'json' });
+      }
+
+      const parsed = YAML.parse(
+        await getInsomniaV5DataExport({ workspaceId: workspace._id, includePrivateEnvironments: false }),
+      );
+
+      expect(parsed.collection[0].name).toBe('Renamed');
+      expect(parsed).not.toHaveProperty('environments');
+    });
+
     // Check exported key order for workspaces
     it.each(['collection', 'design', 'environment'] as const)(
       'exports environments with a stable key order for %s scope',
