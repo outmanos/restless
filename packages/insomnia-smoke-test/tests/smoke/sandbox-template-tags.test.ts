@@ -1095,8 +1095,7 @@ test('A hook throwing a crafted Error cannot self-elevate via a "plugin" propert
 
   // First send: hook runs in-process (sandbox off) and throws; dismiss the resulting error state.
   await page.getByTestId('request-pane').getByRole('button', { name: 'Send' }).click();
-  await page.waitForURL(/error=/, { timeout: 5000 }).catch(() => {});
-  await page.locator('.app').press('Escape').catch(() => {});
+  await page.getByRole('dialog').getByRole('button', { name: 'Ok', exact: true }).click();
 
   // Enable the sandbox only after the poison attempt, since nothing else forces a plugin reload here.
   await enableSandbox(page);

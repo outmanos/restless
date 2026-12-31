@@ -160,6 +160,7 @@ test('A setting found in command mode opens at that setting', async ({ page }) =
 });
 
 test('Ctrl+P is still the plain search', async ({ page }) => {
+  await page.getByRole('textbox', { name: 'Request endpoint or cURL input' }).waitFor();
   await page.locator('body').press('Control+p');
   await expect.soft(page.getByPlaceholder('Search and switch between')).toBeVisible();
 });
