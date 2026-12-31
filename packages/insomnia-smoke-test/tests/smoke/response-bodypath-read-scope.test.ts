@@ -102,6 +102,8 @@ test('response.getBodyBuffer restricts a zero-permission template tag to known r
     await page.getByText('Body', { exact: true }).click();
 
     await enableSandbox(page);
+    // Coming back from Preferences starts on the first request tab again
+    await page.getByText('Body', { exact: true }).click();
 
     const readTagPreview = async (tagPrefix: string): Promise<string> => {
       await page.locator(`[data-template^="${tagPrefix}"]`).click();

@@ -18,6 +18,7 @@ test('can use client certificate for mTLS', async ({ app, page, insomnia }) => {
   const certsDialog = page.getByRole('dialog');
 
   await page.getByTestId('settings-button').click();
+  await page.getByRole('tab', { name: 'Security' }).click();
   const certificatesFixturePath = getFixturePath('certificates');
   await page.getByTestId('dataFolders').fill(certificatesFixturePath);
   await page.getByTestId('dataFolders-btn').click();

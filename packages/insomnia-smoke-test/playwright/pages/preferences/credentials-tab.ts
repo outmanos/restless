@@ -31,6 +31,9 @@ export class PreferencesCredentialsTab extends BasePage {
     await this.page.getByRole('textbox', { name: 'Username' }).fill('username');
     await this.page.getByRole('textbox', { name: 'Git Access Token' }).click();
     await this.page.getByRole('textbox', { name: 'Git Access Token' }).fill('accesstoken');
-    await this.page.getByRole('button', { name: 'Save Credential' }).click();
+    const save = this.page.getByRole('button', { name: 'Save Credential' });
+    await save.click();
+    // While the box is open it owns Escape, so callers could not close Preferences yet
+    await save.waitFor({ state: 'hidden' });
   }
 }

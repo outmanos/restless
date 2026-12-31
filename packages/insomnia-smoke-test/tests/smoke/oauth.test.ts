@@ -144,6 +144,7 @@ test('can make oauth2 requests', async ({ app, page, insomnia }) => {
 
   // Reset the OAuth 2 session from Preferences
   await page.getByTestId('settings-button').click();
+  await page.getByRole('tab', { name: 'Security' }).click();
   await page.locator('button:has-text("Clear OAuth 2 session")').click();
   await page.keyboard.press('Escape');
 
@@ -173,12 +174,15 @@ test('can make oauth2 requests', async ({ app, page, insomnia }) => {
 
   // Reset the OAuth 2 session from Preferences
   await page.getByTestId('settings-button').click();
+  await page.getByRole('tab', { name: 'Security' }).click();
   await page.locator('button:has-text("Clear OAuth 2 session")').click();
   await page.keyboard.press('Escape');
 
   // Client Credentials
   await insomnia.navigationSidebar.clickRequestOrFolder('Client Credentials');
   await expect.soft(page.locator('.app')).toContainText('http://127.0.0.1:4010/oidc/client-credential');
+  // Coming back from Preferences starts on the first request tab again
+  await page.getByRole('tab', { name: 'Auth' }).click();
   await expect.soft(page.locator('#Grant-Type')).toHaveValue('client_credentials');
   await sendButton.click();
   await expect.soft(statusTag).toContainText('200 OK');
@@ -186,12 +190,15 @@ test('can make oauth2 requests', async ({ app, page, insomnia }) => {
 
   // Reset the OAuth 2 session from Preferences
   await page.getByTestId('settings-button').click();
+  await page.getByRole('tab', { name: 'Security' }).click();
   await page.locator('button:has-text("Clear OAuth 2 session")').click();
   await page.keyboard.press('Escape');
 
   // Resource Owner Password Credentials
   await insomnia.navigationSidebar.clickRequestOrFolder('Resource Owner Password Credentials');
   await expect.soft(page.locator('.app')).toContainText('http://127.0.0.1:4010/oidc/me');
+  // Coming back from Preferences starts on the first request tab again
+  await page.getByRole('tab', { name: 'Auth' }).click();
   await expect.soft(page.locator('#Grant-Type')).toHaveValue('password');
   await sendButton.click();
   await expect.soft(statusTag).toContainText('200 OK');

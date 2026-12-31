@@ -233,6 +233,8 @@ test('Template tag sandbox: flag routes plugin tag execution into the QuickJS sa
   // Toggle the sandbox on (Preferences → Scripting). enableSandbox hard-asserts the switch flips,
   // so a missed click fails here loudly instead of silently rendering on the legacy path below.
   await enableSandbox(page);
+  // Coming back from Preferences starts on the first request tab again
+  await page.getByText('Body', { exact: true }).click();
 
   // Canary: the same tag now reports sandbox execution, and the async host bridge still round-trips.
   // Derive the expected arch from the Electron main process (where pluginToMainAPI runs) rather
@@ -317,6 +319,8 @@ test('Template tag sandbox: manifest grants a non-baseline module and is shown i
   await page.getByRole('button', { name: 'Scan' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Import' }).click();
 
+  // Preferences leads back to the page it was opened from, so let the import open its collection first
+  await insomnia.navigationSidebar.requestRow('Manifest Probe').waitFor();
   await enableSandbox(page);
 
   await insomnia.navigationSidebar.clickRequestOrFolder('Manifest Probe');
@@ -408,6 +412,8 @@ test('Template tag sandbox: host capabilities are gated by the manifest (C1 + C2
   await page.getByRole('button', { name: 'Scan' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Import' }).click();
 
+  // Preferences leads back to the page it was opened from, so let the import open its collection first
+  await insomnia.navigationSidebar.requestRow('Capability Probe').waitFor();
   await enableSandbox(page);
 
   await insomnia.navigationSidebar.clickRequestOrFolder('Capability Probe');
@@ -467,6 +473,8 @@ test('Template tag sandbox: surface profile enforces the ceiling and warns manif
   await page.getByRole('button', { name: 'Scan' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Import' }).click();
 
+  // Preferences leads back to the page it was opened from, so let the import open its collection first
+  await insomnia.navigationSidebar.requestRow('Profile Probe').waitFor();
   await enableSandbox(page);
 
   await insomnia.navigationSidebar.clickRequestOrFolder('Profile Probe');
@@ -530,6 +538,8 @@ test('Template tag sandbox: vetted npm libraries (uuid, ajv) run when declared (
   await page.getByRole('button', { name: 'Scan' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Import' }).click();
 
+  // Preferences leads back to the page it was opened from, so let the import open its collection first
+  await insomnia.navigationSidebar.requestRow('Vendored Probe').waitFor();
   await enableSandbox(page);
 
   await insomnia.navigationSidebar.clickRequestOrFolder('Vendored Probe');
@@ -624,6 +634,8 @@ test('Template tag sandbox: multi-file plugins resolve relative requires and ign
   await page.getByRole('button', { name: 'Scan' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Import' }).click();
 
+  // Preferences leads back to the page it was opened from, so let the import open its collection first
+  await insomnia.navigationSidebar.requestRow('Multi-file Probe').waitFor();
   await enableSandbox(page);
 
   await insomnia.navigationSidebar.clickRequestOrFolder('Multi-file Probe');
@@ -684,6 +696,8 @@ test('Plugin sandbox (L1): installing a user plugin no longer runs its top-level
 
   // Flag ON: re-discover via the sandbox. Poll delete→reload→check so the just-toggled setting has
   // time to propagate to the main process before we conclude the write did not recur.
+  // Preferences leads back to the page it was opened from, so let the import open its collection first
+  await insomnia.navigationSidebar.requestRow('L1 Probe').waitFor();
   await enableSandbox(page);
   await expect
     .poll(
@@ -910,6 +924,8 @@ test('Plugin action sandbox (A1): a user plugin request action runs in the sandb
   // discovery, so a successful write proves routing). Poll run+readback so the just-toggled setting
   // has propagated to the main process.
   await enableSandbox(page);
+  // Coming back from Preferences starts on the first request tab again
+  await page.getByText('Body', { exact: true }).click();
   await expect
     .poll(
       async () => {
@@ -1006,6 +1022,8 @@ test('Plugin sandbox trust flip (T1): pluginSandboxEnabled sandboxes a user plug
   // Turn on the NEW pluginSandboxEnabled flag (the legacy template-tag flag stays off). The user
   // plugin's action must now run in the QuickJS sandbox — proving the new flag drives every surface.
   await enableSandbox(page);
+  // Coming back from Preferences starts on the first request tab again
+  await page.getByText('Body', { exact: true }).click();
   await expect
     .poll(
       async () => {
@@ -1019,6 +1037,7 @@ test('Plugin sandbox trust flip (T1): pluginSandboxEnabled sandboxes a user plug
   // Grant this plugin full host access. The mode indicator flips to "Elevated" and the same action
   // now runs in-process (marker absent) — the deliberate, per-plugin escape hatch.
   await setPluginElevated(page, 'insomnia-plugin-t1-probe', 'Elevated');
+  await page.getByText('Body', { exact: true }).click();
   await expect
     .poll(
       async () => {

@@ -63,9 +63,11 @@ test.describe('test hidden window handling', () => {
     await page.getByRole('button', { name: 'Scan' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Import' }).click();
 
+    await insomnia.navigationSidebar.requestRow('Long running task - post').waitFor();
     await page.getByTestId('settings-button').click();
+    await page.getByRole('tab', { name: 'Requests' }).click();
     await page.getByLabel('Request timeout (ms)').fill('1000');
-    await page.getByRole('button', { name: 'Modal Close Button' }).click();
+    await insomnia.preferencesPage.closePreferences();
 
     await insomnia.navigationSidebar.clickRequestOrFolder('Long running task - post');
     await page.getByTestId('request-pane').getByRole('button', { name: 'Send', exact: true }).click();
@@ -78,8 +80,9 @@ test.describe('test hidden window handling', () => {
     hiddenWindow.close();
 
     await page.getByTestId('settings-button').click();
+    await page.getByRole('tab', { name: 'Requests' }).click();
     await page.getByLabel('Request timeout (ms)').fill('6000');
-    await page.getByRole('button', { name: 'Modal Close Button' }).click();
+    await insomnia.preferencesPage.closePreferences();
 
     await page.getByTestId('request-pane').getByRole('button', { name: 'Send' }).click();
 
@@ -101,9 +104,11 @@ test.describe('test hidden window handling', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Import' }).click();
 
     // update timeout
+    await insomnia.navigationSidebar.requestRow('infinite loop').waitFor();
     await page.getByTestId('settings-button').click();
+    await page.getByRole('tab', { name: 'Requests' }).click();
     await page.getByLabel('Request timeout (ms)').fill('5000');
-    await page.getByRole('button', { name: 'Modal Close Button' }).click();
+    await insomnia.preferencesPage.closePreferences();
 
     // send the request with infinite loop script
     await insomnia.navigationSidebar.clickRequestOrFolder('infinite loop');

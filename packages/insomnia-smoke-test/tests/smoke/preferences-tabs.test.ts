@@ -133,6 +133,7 @@ test('Enter in the search box opens the best match, and Escape clears it without
 });
 
 test('Ctrl+Shift+P opens the palette in command mode and finds commands and settings', async ({ page }) => {
+  await page.getByRole('textbox', { name: 'Request endpoint or cURL input' }).waitFor();
   await page.locator('body').press('Control+Shift+P');
   const input = page.getByPlaceholder('Type a command or the name of a setting');
   await expect.soft(input).toHaveValue('>');
@@ -147,6 +148,7 @@ test('Ctrl+Shift+P opens the palette in command mode and finds commands and sett
 });
 
 test('A setting found in command mode opens at that setting', async ({ page }) => {
+  await page.getByRole('textbox', { name: 'Request endpoint or cURL input' }).waitFor();
   await page.locator('body').press('Control+Shift+P');
   const input = page.getByPlaceholder('Type a command or the name of a setting');
   await input.fill('> interface font');
