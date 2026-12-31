@@ -14,7 +14,7 @@ The JavaScript ecosystem has new security warnings every week, and the app ships
 
 ## Each time
 
-1. Run `npm audit --omit=dev` at the repository root, and `npm outdated`. Running it on a copy of the root files alone misses the workspaces and undercounts.
+1. Run `npm audit --omit=dev` at the repository root, and `npm outdated`. Running it on a copy of the root files alone misses the workspaces and undercounts. Run `npm audit` in `packages/insomnia/src/templating/sandbox/vendored/pkg` too: the sandbox has its own copies, which the root audit does not see (ticket 33).
 2. Update by name: `npm update <package> ...`. Do not use `npm audit fix`: on 2026-12-31 it downgraded electron-updater to a version that leaks credentials.
 3. Read the lockfile difference. Nothing should go down a version, and nothing unknown should appear.
 4. Do not take a release that is only a few days old unless it fixes a security problem. Hijacked packages are usually found within days.

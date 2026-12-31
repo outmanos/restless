@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 20 · continuous: 1 · blocked: 0 · parked: 1 · done: 10 · wontfix: 0
+open: 21 · continuous: 1 · blocked: 0 · parked: 1 · done: 10 · wontfix: 0
 
 ## Open
 
@@ -26,6 +26,7 @@ open: 20 · continuous: 1 · blocked: 0 · parked: 1 · done: 10 · wontfix: 0
 | 26 | [Clicks right after a change can be lost](0026-clicks-right-after-a-change-can-be-lost.md) | requests | all | medium |
 | 22 | [Encrypt stored secrets on disk, with a switch](0022-encrypt-stored-secrets-on-disk-with-a-switch.md) | security | all | medium |
 | 23 | [Replace packages with no in-range security fix](0023-replace-packages-with-no-in-range-security-fix.md) | security | all | high |
+| 33 | [Update the sandbox's own copy of fast-uri](0033-update-the-sandbox-s-own-copy-of-fast-uri.md) | security | all | high |
 | 18 | [Git: new folders and system credentials](0018-git-new-folders-and-system-credentials.md) | sync | all | medium |
 | 3 | [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) | theme | all | high |
 
