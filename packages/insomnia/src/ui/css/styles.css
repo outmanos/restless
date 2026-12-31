@@ -39,7 +39,6 @@
   }
 }
 
-@plugin '@tailwindcss/typography';
 
 @theme {
   --animate-text-slide-4: text-slide-4 7s cubic-bezier(0.83, 0, 0.17, 1) infinite;

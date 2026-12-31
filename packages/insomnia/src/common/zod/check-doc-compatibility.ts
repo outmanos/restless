@@ -31,8 +31,8 @@ function getModelSchema(type: unknown): z.ZodTypeAny | undefined {
     return undefined;
   }
   // Cloud sync deletes DELETE_KEY (`modified`) from a doc before storing its blob. Make it optional to avoid a false mismatch.
-  const schema = model.schema as unknown as z.ZodObject;
-  let docSchema = schema.partial({ [models.DELETE_KEY]: true });
+  const schema = model.schema as unknown as z.ZodObject<{ modified: z.ZodType }>;
+  let docSchema: z.ZodObject = schema.partial({ [models.DELETE_KEY]: true } as { modified: true });
   // hashDocument also resets a Workspace's `parentId` to null (resetKeys in insomnia-data), the schema expects a string.
   if (type === models.workspace.type) {
     docSchema = docSchema.extend({ parentId: z.string().nullable() });
