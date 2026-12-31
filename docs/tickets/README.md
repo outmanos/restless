@@ -16,6 +16,8 @@ python -X utf8 tools/tickets.py list --unconfirmed
 python -X utf8 tools/tickets.py show 12
 python -X utf8 tools/tickets.py new "Title" --area desktop --platform all --priority medium
 python -X utf8 tools/tickets.py close 12
+python -X utf8 tools/tickets.py new "Title" --area security --platform all --when "before each merge into main"
+python -X utf8 tools/tickets.py ran 23 "What was done"
 python -X utf8 tools/tickets.py index
 python -X utf8 tools/tickets.py check
 ```
@@ -50,7 +52,7 @@ The check that proves it.
 | Field | Meaning |
 |---|---|
 | `id`, `title`, `status`, `area`, `platform`, `opened` | Required. `opened` is the date the item was first written down. |
-| `status` | `open`, `blocked`, `parked`, `done` or `wontfix`. |
+| `status` | `open`, `continuous`, `blocked`, `parked`, `done` or `wontfix`. |
 | `area` | `desktop`, `menu`, `updates`, `theme`, `requests`, `collections`, `editor`, `sync`, `cli`, `plugins`, `tests`, `docs`, `release`, `upstream` or `security`. |
 | `platform` | `windows`, `macos`, `linux` or `all`. |
 | `priority` | Optional: `high`, `medium` or `later`. Set only when there is a reason to rank it. |
@@ -58,10 +60,16 @@ The check that proves it.
 | `depends` | Optional: ticket ids that must be done first. |
 | `checks` | Optional: checks that passed and prove the result. |
 | `unconfirmed` | Optional: checks still owed, written as `where: what`, for example `windows: verify the packaged build`. |
+| `when` | Continuous tickets only, required: when it has to be done again. |
+| `last` | Continuous tickets only: the date of the last run. `ran` sets it. |
 | `closed` | The date, for `done` and `wontfix`. |
 | `source` | Optional: where the item was first recorded. |
 
 The body says what is wanted and why, then `## Done when` with the check that proves it. A closed ticket keeps its body and adds what was found. A done ticket with no checks needs a `## Done` section saying how it was verified.
+
+## Continuous tickets
+
+Work that is never finished, such as updating packages. It has the status `continuous` and says in `when` when to do it again. `tickets.py ran` records a run: it sets `last` and adds a line under `## Runs`, newest first. It cannot be closed as done, only retired as `wontfix`. `INDEX.md` lists these apart, with the last run.
 
 ## Rules the check enforces
 
@@ -69,6 +77,7 @@ The body says what is wanted and why, then `## Done when` with the check that pr
 - Status, area, platform and priority use known values.
 - The id matches the filename, and `depends` names existing tickets.
 - `done` and `wontfix` have a `closed` date; open tickets do not.
+- A `continuous` ticket has `when`, and no other open ticket does.
 - Each `unconfirmed` item is written as `where: what`.
 - `INDEX.md` is current.
 

@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 20 · blocked: 0 · parked: 1 · done: 1 · wontfix: 0
+open: 20 · continuous: 0 · blocked: 0 · parked: 1 · done: 1 · wontfix: 0
 
 ## Open
 

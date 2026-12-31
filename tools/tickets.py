@@ -5,6 +5,8 @@
   python -X utf8 tools/tickets.py show ID
   python -X utf8 tools/tickets.py new "Title" --area A --platform P [--priority high]
   python -X utf8 tools/tickets.py close ID [--status done|wontfix]
+  python -X utf8 tools/tickets.py new "Title" --area A --platform P --when "before each release"
+  python -X utf8 tools/tickets.py ran ID "What was done"
   python -X utf8 tools/tickets.py check
   python -X utf8 tools/tickets.py index
 
@@ -22,15 +24,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "docs", "tickets")
 INDEX = os.path.join(DIR, "INDEX.md")
 
-STATUSES = ["open", "blocked", "parked", "done", "wontfix"]
-OPEN = {"open", "blocked", "parked"}
+STATUSES = ["open", "continuous", "blocked", "parked", "done", "wontfix"]
+OPEN = {"open", "continuous", "blocked", "parked"}
 AREAS = ["desktop", "menu", "updates", "theme", "requests", "collections", "editor", "sync", "cli",
          "plugins", "tests", "docs", "release", "upstream", "security"]
 PLATFORMS = ["windows", "macos", "linux", "all"]
 PRIORITIES = ["high", "medium", "later"]
 REQUIRED = ["id", "title", "status", "area", "platform", "opened"]
 LISTS = {"depends", "checks", "unconfirmed"}
-KNOWN = set(REQUIRED) | LISTS | {"priority", "closed", "decided", "source"}
+KNOWN = set(REQUIRED) | LISTS | {"priority", "closed", "decided", "source", "when", "last"}
 NAME = re.compile(r"^(\d{4})-[a-z0-9-]+\.md$")
 
 
@@ -112,7 +114,7 @@ def validate(tickets):
                              ("priority", PRIORITIES)):
             if t.get(key) and t[key] not in allowed:
                 errors.append(f"{f}: {key} {t[key]} is not one of {', '.join(allowed)}")
-        for key in ("opened", "closed"):
+        for key in ("opened", "closed", "last"):
             if t.get(key):
                 try:
                     datetime.date.fromisoformat(t[key])
@@ -125,6 +127,10 @@ def validate(tickets):
             errors.append(f"{f}: closed is set but the status is {t.get('status')}")
         if t.get("status") == "done" and not t.get("checks") and "## Done" not in t["_body"]:
             errors.append(f"{f}: done with no checks needs a `## Done` section saying how it was verified")
+        if t.get("status") == "continuous" and not t.get("when"):
+            errors.append(f"{f}: continuous needs `when`, the moment it has to be done again")
+        if t.get("status") != "continuous" and not closed and (t.get("when") or t.get("last")):
+            errors.append(f"{f}: when and last are for continuous tickets")
         for item in t.get("unconfirmed", []):
             if not re.match(r"^[a-z][a-z0-9-]*: \S", item):
                 errors.append(f"{f}: unconfirmed item `{item}` is not `where: what`")
@@ -146,6 +152,15 @@ def render_index(tickets):
     for status in STATUSES:
         group = [t for t in tickets if t.get("status") == status]
         if not group:
+            continue
+        if status == "continuous":
+            lines += ["## Continuous", "", "Never finished: done again each time (`tickets.py ran`).", "",
+                      "| # | Title | When | Last done | Priority |", "|---|---|---|---|---|"]
+            for t in sorted(group, key=lambda t: int(t["id"])):
+                title, when = t["title"].replace("|", "\\|"), t.get("when", "").replace("|", "\\|")
+                lines.append(f"| {int(t['id'])} | [{title}]({t['_file']}) | {when} | {t.get('last', 'never')} | "
+                             f"{t.get('priority', '')} |")
+            lines.append("")
             continue
         lines += [f"## {status.capitalize()}", "", "| # | Title | Area | Platform | Priority |", "|---|---|---|---|---|"]
         for t in sorted(group, key=lambda t: (t.get("area", ""), int(t["id"]))):
@@ -183,7 +198,9 @@ def cmd_list(args, tickets):
         if args.grep and args.grep.lower() not in (t["title"] + t["_body"]).lower():
             continue
         pri = f" {t['priority']}" if t.get("priority") else ""
-        print(f"{int(t['id']):4}  {t.get('status', ''):8} {t.get('area', ''):13} {t.get('platform', ''):8}{pri}  {t['title']}")
+        print(f"{int(t['id']):4}  {t.get('status', ''):10} {t.get('area', ''):13} {t.get('platform', ''):8}{pri}  {t['title']}")
+        if t.get("status") == "continuous":
+            print(f"        {t.get('when', '')}; last done: {t.get('last', 'never')}")
         for item in items:
             print(f"        - {item}")
         shown += 1
@@ -203,11 +220,16 @@ def cmd_new(args, tickets):
     n = max([int(t["id"]) for t in tickets if t["id"].isdigit()] + [0]) + 1
     slug = re.sub(r"[^a-z0-9]+", "-", args.title.lower()).strip("-")[:50].strip("-")
     path = os.path.join(DIR, f"{n:04d}-{slug}.md")
-    head = [f"id: {n}", f"title: {args.title}", "status: open", f"area: {args.area}", f"platform: {args.platform}",
+    head = [f"id: {n}", f"title: {args.title}", f"status: {'continuous' if args.when else 'open'}", f"area: {args.area}", f"platform: {args.platform}",
             f"opened: {datetime.date.today().isoformat()}"]
     if args.priority:
         head.append(f"priority: {args.priority}")
-    body = "What is wanted, and why.\n\n## Done when\n\nThe check that proves it.\n"
+    if args.when:
+        head.append(f"when: {args.when}")
+    if args.when:
+        body = "Why this has to be done again and again.\n\n## Each time\n\n1. The steps, and the check that proves it.\n"
+    else:
+        body = "What is wanted, and why.\n\n## Done when\n\nThe check that proves it.\n"
     with open(path, "w", encoding="utf8", newline="\n") as f:
         f.write("---\n" + "\n".join(head) + "\n---\n\n" + body)
     print(os.path.relpath(path, ROOT))
@@ -215,6 +237,8 @@ def cmd_new(args, tickets):
 
 def cmd_close(args, tickets):
     t = find(tickets, args.id)
+    if t.get("status") == "continuous" and args.status == "done":
+        sys.exit("a continuous ticket is never done: use `ran` to record a run, or close it as wontfix to retire it")
     path = os.path.join(DIR, t["_file"])
     text = open(path, encoding="utf8").read()
     end = text.find("\n---\n", 4)
@@ -225,6 +249,21 @@ def cmd_close(args, tickets):
     with open(path, "w", encoding="utf8", newline="\n") as f:
         f.write(head + text[end:])
     print(f"{t['_file']}: {args.status}; run `tools/tickets.py check`")
+
+
+def cmd_ran(args, tickets):
+    t = find(tickets, args.id)
+    if t.get("status") != "continuous":
+        sys.exit(f"ticket {args.id} is not continuous")
+    path = os.path.join(DIR, t["_file"])
+    text = open(path, encoding="utf8").read()
+    end = text.find("\n---\n", 4)
+    today = datetime.date.today().isoformat()
+    head = re.sub(r"(?m)^last: .*\n?", "", text[:end]).rstrip("\n") + f"\nlast: {today}"
+    body, sep, runs = text[end:].partition("\n## Runs\n\n")
+    with open(path, "w", encoding="utf8", newline="\n") as f:
+        f.write(head + body.rstrip("\n") + f"\n\n## Runs\n\n- {today}: {args.note}\n" + runs)
+    print(f"{t['_file']}: last done {today}; run `tools/tickets.py index`")
 
 
 def main():
@@ -243,6 +282,10 @@ def main():
     p.add_argument("--area", required=True)
     p.add_argument("--platform", required=True)
     p.add_argument("--priority", choices=PRIORITIES)
+    p.add_argument("--when", help="makes it a continuous ticket: when it has to be done again")
+    p = sub.add_parser("ran")
+    p.add_argument("id")
+    p.add_argument("note")
     p = sub.add_parser("close")
     p.add_argument("id")
     p.add_argument("--status", default="done", choices=["done", "wontfix"])
@@ -257,6 +300,8 @@ def main():
         print(open(os.path.join(DIR, t["_file"]), encoding="utf8").read())
     elif args.cmd == "new":
         cmd_new(args, tickets)
+    elif args.cmd == "ran":
+        cmd_ran(args, tickets)
     elif args.cmd == "close":
         cmd_close(args, tickets)
     elif args.cmd == "index":
