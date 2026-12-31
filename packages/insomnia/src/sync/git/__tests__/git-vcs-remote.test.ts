@@ -19,7 +19,8 @@ vi.mock('electron', () => {
 
 const gitEnv = {
   ...process.env,
-  GIT_CONFIG_GLOBAL: os.devNull,
+  // not os.devNull: Git for Windows cannot open its Windows value, but accepts this one
+  GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_AUTHOR_NAME: 'Other',
   GIT_AUTHOR_EMAIL: 'other@example.com',
@@ -68,7 +69,7 @@ const createGitServer = (root: string) =>
     });
   });
 
-describe.skipIf(process.platform === 'win32')('GitVCS against a real git server', () => {
+describe('GitVCS against a real git server', () => {
   let root: string;
   let server: http.Server;
   let url: string;
@@ -198,15 +199,20 @@ describe.skipIf(process.platform === 'win32')('GitVCS against a real git server'
     const publish = (treeOid: string) =>
       git(bare, ['update-ref', 'refs/heads/main', git(bare, ['commit-tree', treeOid, '-m', 'hostile'])]);
 
-    it.each(['..', '.git', '.git::$INDEX_ALLOCATION', '.GIT', 'git~1'])('writes nothing for a folder named %s', async name => {
-      const hook = tree([['100755', 'planted', blob('hostile')]]);
-      publish(tree([['40000', name, hook]]));
+    it.each(['..', '.git', '.git::$INDEX_ALLOCATION', '.GIT', 'git~1'])(
+      'writes nothing for a folder named %s',
+      async name => {
+        const hook = tree([['100755', 'planted', blob('hostile')]]);
+        publish(tree([['40000', name, hook]]));
 
-      await clone().catch(() => {});
+        await clone().catch(() => {});
 
-      const planted = fs.readdirSync(path.dirname(work), { recursive: true }).filter(f => String(f).includes('planted'));
-      expect(planted).toEqual([]);
-    });
+        const planted = fs
+          .readdirSync(path.dirname(work), { recursive: true })
+          .filter(f => String(f).includes('planted'));
+        expect(planted).toEqual([]);
+      },
+    );
 
     it('does not write through a symlink that leaves the repository', async () => {
       const outside = path.join(path.dirname(work), 'outside');
