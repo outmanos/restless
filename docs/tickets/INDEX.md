@@ -23,7 +23,7 @@ open: 20 · blocked: 0 · parked: 1 · done: 1 · wontfix: 0
 | 5 | [Upgrade jsonpath-plus to 11.3 to stop code running from a filter](0005-upgrade-jsonpath-plus-to-11-3-to-stop-code-running.md) | security | all | high |
 | 6 | [Clear the known vulnerabilities in locked dependencies](0006-clear-the-known-vulnerabilities-in-locked-dependen.md) | security | all | high |
 | 7 | [Keep workspace files out of the .git folder](0007-keep-workspace-files-out-of-the-git-folder.md) | security | all | high |
-| 22 | [Decide on encrypting stored secrets on disk](0022-decide-on-encrypting-stored-secrets-on-disk.md) | security | all | later |
+| 22 | [Encrypt stored secrets on disk, with a switch](0022-encrypt-stored-secrets-on-disk-with-a-switch.md) | security | all | medium |
 | 8 | [Do not treat other YAML files as collections in Git conflicts](0008-do-not-treat-other-yaml-files-as-collections-in-gi.md) | sync | all | high |
 | 18 | [Git: new folders and system credentials](0018-git-new-folders-and-system-credentials.md) | sync | all | medium |
 | 3 | [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) | theme | all | high |
