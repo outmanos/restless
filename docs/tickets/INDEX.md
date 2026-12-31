@@ -2,15 +2,43 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 4 · blocked: 0 · parked: 0 · done: 0 · wontfix: 0
+open: 20 · blocked: 0 · parked: 1 · done: 1 · wontfix: 0
 
 ## Open
 
 | # | Title | Area | Platform | Priority |
 |---|---|---|---|---|
+| 9 | [Import Postman No Auth as no auth, not inherited](0009-import-postman-no-auth-as-no-auth-not-inherited.md) | collections | all | high |
+| 15 | [Collection-level auth, headers and scripts](0015-collection-level-auth-headers-and-scripts.md) | collections | all | high |
+| 16 | [Saved response examples](0016-saved-response-examples.md) | collections | all | medium |
+| 17 | [OpenAPI 3.2, webhooks and a maintained parser](0017-openapi-3-2-webhooks-and-a-maintained-parser.md) | collections | all | medium |
+| 20 | [Sidebar and export conveniences from upstream](0020-sidebar-and-export-conveniences-from-upstream.md) | collections | all | later |
+| 10 | [Stop a crash when stderr is closed](0010-stop-a-crash-when-stderr-is-closed.md) | desktop | all | medium |
+| 13 | [Keep open tabs right after moving a request or collection](0013-keep-open-tabs-right-after-moving-a-request-or-col.md) | desktop | all | medium |
+| 11 | [Fix secrets in environment tables](0011-fix-secrets-in-environment-tables.md) | editor | all | medium |
+| 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
 | 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
+| 14 | [Say why code generation failed](0014-say-why-code-generation-failed.md) | requests | all | medium |
+| 19 | [MCP: calls view, headers and copy as cURL](0019-mcp-calls-view-headers-and-copy-as-curl.md) | requests | all | medium |
+| 5 | [Upgrade jsonpath-plus to 11.3 to stop code running from a filter](0005-upgrade-jsonpath-plus-to-11-3-to-stop-code-running.md) | security | all | high |
+| 6 | [Clear the known vulnerabilities in locked dependencies](0006-clear-the-known-vulnerabilities-in-locked-dependen.md) | security | all | high |
+| 7 | [Keep workspace files out of the .git folder](0007-keep-workspace-files-out-of-the-git-folder.md) | security | all | high |
+| 22 | [Decide on encrypting stored secrets on disk](0022-decide-on-encrypting-stored-secrets-on-disk.md) | security | all | later |
+| 8 | [Do not treat other YAML files as collections in Git conflicts](0008-do-not-treat-other-yaml-files-as-collections-in-gi.md) | sync | all | high |
+| 18 | [Git: new folders and system credentials](0018-git-new-folders-and-system-credentials.md) | sync | all | medium |
 | 3 | [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) | theme | all | high |
 | 2 | [Suppress the update prompt when Restless was not running](0002-suppress-the-update-prompt-when-restless-was-not-r.md) | updates | all | high |
+
+## Parked
+
+| # | Title | Area | Platform | Priority |
+|---|---|---|---|---|
+| 21 | [QuickJS sandbox: real test support and unfinished requests](0021-quickjs-sandbox-real-test-support-and-unfinished-r.md) | plugins | all | later |
+
+## Done
+
+| # | Title | Area | Platform | Priority |
+|---|---|---|---|---|
 | 4 | [Review newer Kong/Insomnia commits for relevant improvements](0004-review-newer-kong-insomnia-commits-for-relevant-im.md) | upstream | all | medium |
 
 ## Checks not yet run
@@ -23,4 +51,8 @@ Work that is in, with checks still owed (`tickets.py list --unconfirmed`).
   - windows: verify no update prompt appears when Restless was not running.
 - 3 [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) (open)
   - windows: verify dark-theme first paint after an update.
+- 7 [Keep workspace files out of the .git folder](0007-keep-workspace-files-out-of-the-git-folder.md) (open)
+  - windows: a workspace cannot be saved in .git. or .git::$INDEX_ALLOCATION
+- 18 [Git: new folders and system credentials](0018-git-new-folders-and-system-credentials.md) (open)
+  - windows: sign in through Git Credential Manager
 
