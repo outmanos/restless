@@ -41,6 +41,8 @@ python -X utf8 tools/tickets.py index
 python -X utf8 tools/tickets.py check
 ```
 
+Continuous tickets are never closed. Before a big merge, do the ones listed by `tickets.py list --status continuous` and record each with `tickets.py ran ID "what was done"`.
+
 Run `tickets.py index` after changing a ticket and `tickets.py check` before committing ticket changes. GitHub Issues remain the public tracker for external reports.
 ## Validation Commands
 

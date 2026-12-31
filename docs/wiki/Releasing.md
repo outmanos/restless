@@ -12,9 +12,10 @@ Merging to `main` releases automatically, when the version has changed.
 
 ## Make a release
 
-1. Set the new version in `packages/insomnia/package.json`.
-2. Open a pull request from `develop` to `main`.
-3. Merge it.
+1. Do the continuous tickets that are due (`python3 tools/tickets.py list --status continuous`), such as updating packages.
+2. Set the new version in `packages/insomnia/package.json`.
+3. Open a pull request from `develop` to `main`.
+4. Merge it.
 
 The `Release` workflow then:
 

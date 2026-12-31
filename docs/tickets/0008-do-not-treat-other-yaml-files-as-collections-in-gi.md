@@ -1,11 +1,12 @@
 ---
 id: 8
 title: Do not treat other YAML files as collections in Git conflicts
-status: open
+status: done
 area: sync
 platform: all
 opened: 2026-12-31
 priority: high
+closed: 2026-12-31
 ---
 
 On pull, a conflict in any `.yaml` file goes to the merge window, so a conflict in a GitHub workflow or a Helm file fails validation and blocks the pull.
@@ -19,3 +20,7 @@ Upstream commits (Kong/insomnia), in order: 8b8c2f53a, 1302394be. Review: [2026-
 ## Done when
 
 Upstream's `git-vcs` tests pass, and a pull with a conflicting workflow file completes without losing a local-only change.
+
+## Done
+
+Conflicts in other YAML files take the remote version, and a notice lists them; the local version stays in the previous commit. Files only one side changed are no longer touched. Upstream's tests pass. The notice itself was not looked at in the running app.

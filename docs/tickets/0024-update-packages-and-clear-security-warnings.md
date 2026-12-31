@@ -1,0 +1,30 @@
+---
+id: 24
+title: Update packages and clear security warnings
+status: continuous
+area: security
+platform: all
+opened: 2026-12-31
+priority: high
+when: before every big merge, and before each release
+last: 2026-12-31
+---
+
+The JavaScript ecosystem has new security warnings every week, and the app ships hundreds of packages. On 2026-12-31, 38 of them had known vulnerabilities, two of them critical and fixable without a major upgrade.
+
+## Each time
+
+1. Run `npm audit --omit=dev` at the repository root, and `npm outdated`. Running it on a copy of the root files alone misses the workspaces and undercounts.
+2. Update by name: `npm update <package> ...`. Do not use `npm audit fix`: on 2026-12-31 it downgraded electron-updater to a version that leaks credentials.
+3. Read the lockfile difference. Nothing should go down a version, and nothing unknown should appear.
+4. Do not take a release that is only a few days old unless it fixes a security problem. Hijacked packages are usually found within days.
+5. Before adding a package to `allowScripts`, read its install script.
+6. Move the React Router packages together, at the same version. After an Electron or node-libcurl update, check that the app starts and sends a request.
+7. Put major upgrades, and packages with no fix, in a ticket of their own. Ticket 23 has the current ones.
+8. Look for newer security commits upstream, starting from the last review in `docs/upstream/`.
+9. Run `npm ci`, lint, type-check, all tests, `npm run app-build` and the `rl` build.
+10. Record it with `tools/tickets.py ran 24 "..."`: what was updated and what is left.
+
+## Runs
+
+- 2026-12-31: 38 affected packages down to 23. Updated cross-spawn, vite, dompurify, node-forge, ws, js-yaml, React Router and others within range, and jsonpath-plus to 11. The rest are in ticket 23.
