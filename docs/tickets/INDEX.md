@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 15 · continuous: 1 · blocked: 0 · parked: 1 · done: 7 · wontfix: 0
+open: 16 · continuous: 1 · blocked: 0 · parked: 1 · done: 7 · wontfix: 0
 
 ## Open
 
@@ -14,6 +14,7 @@ open: 15 · continuous: 1 · blocked: 0 · parked: 1 · done: 7 · wontfix: 0
 | 20 | [Sidebar and export conveniences from upstream](0020-sidebar-and-export-conveniences-from-upstream.md) | collections | all | later |
 | 10 | [Stop a crash when stderr is closed](0010-stop-a-crash-when-stderr-is-closed.md) | desktop | all | medium |
 | 13 | [Keep open tabs right after moving a request or collection](0013-keep-open-tabs-right-after-moving-a-request-or-col.md) | desktop | all | medium |
+| 25 | [Move the desktop app from Electron to Tauri](0025-move-the-desktop-app-from-electron-to-tauri.md) | desktop | all | medium |
 | 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
 | 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
 | 14 | [Say why code generation failed](0014-say-why-code-generation-failed.md) | requests | all | medium |
