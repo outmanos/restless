@@ -8,6 +8,7 @@ import { upsertMockbin } from '~/common/mock-api';
 import type { MockRouteData } from '~/common/plugins/types';
 import { invariant } from '~/common/utils/invariant';
 import { safeToUseInsomniaFileNameWithExt } from '~/sync/git/insomnia-filename';
+import { isSafeRepoFolderPath } from '~/sync/git/repo-folder-path';
 import { showToast } from '~/ui/components/toast-notification';
 import { createFetcherSubmitHook } from '~/ui/utils/router';
 
@@ -89,6 +90,10 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
           'Mock Server URL is required',
         );
       }
+    }
+
+    if (models.project.isGitProject(project) && !isSafeRepoFolderPath(workspaceData.folderPath)) {
+      return { error: 'Invalid folder path. Files cannot be created outside the repository or in the .git folder.' };
     }
 
     const flushId = await database.bufferChanges();
