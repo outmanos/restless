@@ -400,8 +400,8 @@ collection:
 
   describe('undoPendingChanges()', () => {
     it('should remove pending changes from all tracked files', async () => {
-      const folder = path.join(GIT_INSOMNIA_DIR, 'folder');
-      const folderBarTxt = path.join(folder, 'bar.txt');
+      const folder = path.posix.join(GIT_INSOMNIA_DIR, 'folder');
+      const folderBarTxt = path.posix.join(folder, 'bar.txt');
       const originalContent = 'content';
       // Git automatically adds trailing newlines when storing files
       const expectedContent = originalContent + '\n';
@@ -462,9 +462,9 @@ collection:
     });
 
     it('should remove pending changes from select tracked files', async () => {
-      const foo1Txt = path.join(GIT_INSOMNIA_DIR, 'foo1.txt');
-      const foo2Txt = path.join(GIT_INSOMNIA_DIR, 'foo2.txt');
-      const foo3Txt = path.join(GIT_INSOMNIA_DIR, 'foo3.txt');
+      const foo1Txt = path.posix.join(GIT_INSOMNIA_DIR, 'foo1.txt');
+      const foo2Txt = path.posix.join(GIT_INSOMNIA_DIR, 'foo2.txt');
+      const foo3Txt = path.posix.join(GIT_INSOMNIA_DIR, 'foo3.txt');
       const files = [foo1Txt, foo2Txt, foo3Txt];
       const originalContent = 'content';
       // Git automatically adds trailing newlines when storing files
@@ -653,12 +653,12 @@ collection:
   describe('buildManualResolutionFromTrees()', () => {
     it('should collect non-YAML conflicts as autoResolvedConflicts and only return YAML conflicts', async () => {
       const fsClient = MemClient.createClient();
-      const yamlFile = path.join(GIT_INSOMNIA_DIR, 'Environment', 'env_1.yaml');
+      const yamlFile = path.posix.join(GIT_INSOMNIA_DIR, 'Environment', 'env_1.yaml');
       const gitignoreFile = '.gitignore';
 
       // Create directories
       await fsClient.promises.mkdir(GIT_INSOMNIA_DIR);
-      await fsClient.promises.mkdir(path.join(GIT_INSOMNIA_DIR, 'Environment'));
+      await fsClient.promises.mkdir(path.posix.join(GIT_INSOMNIA_DIR, 'Environment'));
 
       // Create initial files
       await fsClient.promises.writeFile(yamlFile, 'type: collection.insomnia.rest/5.0\nname: base env\n');

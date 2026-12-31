@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -41,16 +42,23 @@ describe('createPlugin', () => {
   it('creates the plugin directory and starter files', async () => {
     await createPlugin('insomnia-plugin-demo', '// starter');
 
-    expect(mkdir).toHaveBeenCalledWith('/mock/user/data/plugins/insomnia-plugin-demo', { recursive: true });
+    expect(mkdir).toHaveBeenCalledWith(path.resolve('/mock/user/data/plugins/insomnia-plugin-demo'), {
+      recursive: true,
+    });
     expect(writeFile).toHaveBeenNthCalledWith(
       1,
-      '/mock/user/data/plugins/insomnia-plugin-demo/package.json',
+      path.resolve('/mock/user/data/plugins/insomnia-plugin-demo/package.json'),
       expect.stringContaining('"name": "insomnia-plugin-demo"'),
       { flag: 'wx' },
     );
-    expect(writeFile).toHaveBeenNthCalledWith(2, '/mock/user/data/plugins/insomnia-plugin-demo/main.js', '// starter', {
-      flag: 'wx',
-    });
+    expect(writeFile).toHaveBeenNthCalledWith(
+      2,
+      path.resolve('/mock/user/data/plugins/insomnia-plugin-demo/main.js'),
+      '// starter',
+      {
+        flag: 'wx',
+      },
+    );
   });
 
   it('normalizes filesystem failures to the existing user-facing error', async () => {

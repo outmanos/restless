@@ -6,7 +6,7 @@ import { resolveUserDataFolder } from '../path-guard';
 
 // Backs the `readOrCreateDataDir` IPC handler in main.ts, whose `folder` argument is renderer-supplied.
 describe('resolveUserDataFolder', () => {
-  const userDataDir = path.join('/tmp', 'insomnia-user-data');
+  const userDataDir = path.resolve('/tmp', 'insomnia-user-data');
   const outsideMessage = 'readOrCreateDataDir: folder is outside the allowed userData directory';
 
   it('resolves a folder inside userData', () => {

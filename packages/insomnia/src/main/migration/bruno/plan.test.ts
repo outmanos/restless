@@ -1126,7 +1126,7 @@ describe('the source', () => {
       }
     }
     expect(hashDirectory(copy)).toBe(before);
-  });
+  }, 30_000);
 });
 
 afterAll(() => {

@@ -1,4 +1,4 @@
-import { mkdirSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -184,7 +184,10 @@ describe('detectSourcesIn()', () => {
     const { detect, appData } = machine();
     seed(path.join(appData, 'Restless'));
     seed(path.join(appData, 'insomnia-app'));
-    seed(path.join(appData, 'insomnia'));
+    // Where the file system ignores letter case, this is Insomnia's own folder, which is listed.
+    if (!existsSync(path.join(appData, 'RESTLESS'))) {
+      seed(path.join(appData, 'insomnia'));
+    }
 
     expect(await detect()).toEqual([]);
   });
