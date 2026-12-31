@@ -188,7 +188,7 @@ export class GitVCS {
       let defaultBranch = 'main';
 
       try {
-        const url = await this.getRemoteOriginURI();
+        const url = (await this.getRemoteOriginURI()) || uri;
         if (!url) {
           throw new Error('No remote origin URL');
         }
@@ -2176,7 +2176,10 @@ export class GitVCS {
 
   async repoExists() {
     try {
-      await git.getConfig({ ...this._baseOpts, path: '' });
+      // getConfig() does not throw without a repository, so read the file itself
+      assertIsPromiseFsClient(this._baseOpts.fs);
+      const gitDir = this._baseOpts.gitdir || path.join(this._baseOpts.dir, gitInternalDirName);
+      await this._baseOpts.fs.promises.readFile(path.join(gitDir, 'config'), 'utf8');
     } catch {
       return false;
     }

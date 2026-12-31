@@ -121,7 +121,7 @@
     "httpsnippet": "^3.0.10",
     "iconv-lite": "^0.6.3",
     "isbot": "^5",
-    "isomorphic-git": "1.25.7",
+    "isomorphic-git": "1.47.3",
     "js-yaml": "^4.1.0",
     "jsdom": "^30.1.2",
     "jshint": "^2.13.6",

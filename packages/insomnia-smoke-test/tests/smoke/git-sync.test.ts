@@ -125,6 +125,7 @@ test.describe('Git Sync', () => {
     await page.locator('button[name="Stage all changes"]').click();
     await page.getByRole('textbox', { name: 'Message' }).fill('push test commit');
     await page.getByRole('button', { name: 'Commit', exact: true }).click();
+    await page.getByRole('heading', { name: 'Commit Changes' }).waitFor({ state: 'hidden' });
 
     await page.getByTestId('git-dropdown').click();
     await page.getByRole('menuitemradio', { name: 'Push' }).click();
