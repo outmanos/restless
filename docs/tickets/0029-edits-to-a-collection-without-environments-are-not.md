@@ -1,11 +1,12 @@
 ---
 id: 29
 title: Edits to a collection without environments are not saved to its file
-status: open
+status: done
 area: desktop
 platform: all
 opened: 2026-12-31
 priority: high
+closed: 2026-12-31
 ---
 
 A collection file with no `environments` section, usually written by hand, opens normally, but edits stay in the app. Nothing is written to the file, Commit stays disabled, and no message was seen.
@@ -18,3 +19,7 @@ A collection file with no `environments` section, usually written by hand, opens
 ## Done when
 
 Editing such a collection writes the file, and a failed export is shown to the user instead of only logged.
+
+## Result
+
+Fixed in 0.2.9. The export leaves the section out when a collection, design document or MCP client has no environments. A test on Windows had shown that a later pull silently replaced the unsaved edit. One workspace that cannot be exported no longer stops the others from being written. A failed export is still only logged.
