@@ -27,4 +27,5 @@ The JavaScript ecosystem has new security warnings every week, and the app ships
 
 ## Runs
 
+- 2026-12-31: Before 0.2.9: replaced decompress and the Tailwind typography plugin, updated isomorphic-git, zod and semver. 16 vulnerabilities (1 low, 4 moderate, 11 high) left in what we ship; the rest and the order to do them are in ticket 23. No newer upstream commits.
 - 2026-12-31: 38 affected packages down to 23. Updated cross-spawn, vite, dompurify, node-forge, ws, js-yaml, React Router and others within range, and jsonpath-plus to 11. The rest are in ticket 23.
