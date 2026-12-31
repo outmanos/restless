@@ -1325,6 +1325,7 @@ export class GitVCS {
       }
       // Try to pull changes from the remote repository
       await git.pull({
+        author: await this.getFallbackAuthor(),
         ...this._baseOpts,
         ...gitCallbacks(credentialsId),
         remote: 'origin',
@@ -1352,6 +1353,7 @@ export class GitVCS {
 
           // Retry the pull operation
           await git.pull({
+            author: await this.getFallbackAuthor(),
             ...this._baseOpts,
             ...gitCallbacks(credentialsId),
             remote: 'origin',
