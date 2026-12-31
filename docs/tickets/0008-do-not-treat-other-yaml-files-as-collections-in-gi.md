@@ -23,4 +23,4 @@ Upstream's `git-vcs` tests pass, and a pull with a conflicting workflow file com
 
 ## Done
 
-Conflicts in other YAML files take the remote version, and a notice lists them; the local version stays in the previous commit. Files only one side changed are no longer touched. Upstream's tests pass. The notice itself was not looked at in the running app.
+Conflicts in other YAML files take the remote version, and a notice lists them; the local version stays in the previous commit. Files only one side changed are no longer touched. Upstream's tests pass. The Git smoke tests pass against the production build on Linux; none of them covers the notice itself.

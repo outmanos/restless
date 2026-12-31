@@ -23,4 +23,4 @@ Upstream commits (Kong/insomnia), in order: 4688b590e. Review: [2026-12-31](../u
 
 ## Done
 
-jsonpath-plus is 11.3.1 everywhere, by an override for Spectral. Upstream's regression test fails on 10.4.0, where the hidden code runs, and passes on 11.3.1. Upstream's smoke tests in the running app were not taken.
+jsonpath-plus is 11.3.1 everywhere, by an override for Spectral. Upstream's regression test fails on 10.4.0, where the hidden code runs, and passes on 11.3.1. Upstream's two smoke tests pass against the production build on Linux: the hidden code runs neither in the template worker nor in the main process, and ordinary response filters still work.
