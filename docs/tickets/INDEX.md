@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 16 · continuous: 1 · blocked: 0 · parked: 1 · done: 7 · wontfix: 0
+open: 17 · continuous: 1 · blocked: 0 · parked: 1 · done: 7 · wontfix: 0
 
 ## Open
 
@@ -19,6 +19,7 @@ open: 16 · continuous: 1 · blocked: 0 · parked: 1 · done: 7 · wontfix: 0
 | 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
 | 14 | [Say why code generation failed](0014-say-why-code-generation-failed.md) | requests | all | medium |
 | 19 | [MCP: calls view, headers and copy as cURL](0019-mcp-calls-view-headers-and-copy-as-curl.md) | requests | all | medium |
+| 26 | [Clicks right after a change can be lost](0026-clicks-right-after-a-change-can-be-lost.md) | requests | all | medium |
 | 22 | [Encrypt stored secrets on disk, with a switch](0022-encrypt-stored-secrets-on-disk-with-a-switch.md) | security | all | medium |
 | 23 | [Replace packages with no in-range security fix](0023-replace-packages-with-no-in-range-security-fix.md) | security | all | high |
 | 18 | [Git: new folders and system credentials](0018-git-new-folders-and-system-credentials.md) | sync | all | medium |
