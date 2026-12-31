@@ -14,6 +14,6 @@ RUN tar -C /usr/bin -xvf /tmp/rl.tar.xz
 FROM docker.io/ubuntu:24.04
 COPY --from=fetch /usr/bin/rl /usr/bin/rl
 RUN chmod +x /usr/bin/rl
-RUN apt-get update && apt-get install -y libstdc++6 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y libstdc++6 libssl3t64 && rm -rf /var/lib/apt/lists/*
 
 ENTRYPOINT ["/usr/bin/rl"]
