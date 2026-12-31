@@ -24,3 +24,5 @@ Upstream's `repo-folder-path` and `repo-file-watcher` tests pass, and `.git` is 
 ## Done
 
 Upstream's guard is in. The Git migration also writes workspace files and upstream had missed it, so it has the same guard and a test, which fails without it.
+
+A Windows check of 0.2.9 showed that `GIT~1`, the short name Windows gives `.git`, still got past the guard. It is refused now too.

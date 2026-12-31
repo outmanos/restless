@@ -31,6 +31,7 @@ export function isSafeRepoFolderPath(folderPath: string | undefined | null): boo
       return false;
     }
 
-    return windowsName.toLowerCase() !== GIT_DIR_NAME;
+    // `git~1` is the short name Windows gives `.git`. git itself refuses it on every system.
+    return windowsName.toLowerCase() !== GIT_DIR_NAME && !/^git~\d+$/i.test(windowsName);
   });
 }

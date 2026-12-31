@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { expect, type Locator } from '@playwright/test';
 
-import { getFixturePath, loadFixture } from '../../playwright/paths';
+import { getFixturePathForScript, loadFixture } from '../../playwright/paths';
 import { test } from '../../playwright/test';
 
 test.describe('pre-request features tests', () => {
@@ -324,7 +324,7 @@ test.describe('pre-request features tests', () => {
               },
               body: {
                   mode: 'file',
-                  file: "${getFixturePath('files/rawfile.txt')}",
+                  file: "${getFixturePathForScript('files/rawfile.txt')}",
               },
           };
           const formdataReq = {
@@ -338,7 +338,7 @@ test.describe('pre-request features tests', () => {
                   mode: 'formdata',
                   formdata: [
                       { key: 'k1', type: 'text', value: 'v1' },
-                      { key: 'k2', type: 'file', value: "${getFixturePath('files/rawfile.txt')}" },
+                      { key: 'k2', type: 'file', value: "${getFixturePathForScript('files/rawfile.txt')}" },
                   ],
               },
           };
@@ -424,14 +424,14 @@ test.describe('pre-request features tests', () => {
 
   test('update clientCertificate if request url contains tag', async ({ app, page, insomnia }) => {
     const responsePane = page.getByTestId('response-pane');
-    const fixturePath = getFixturePath('certificates');
+    const fixturePath = getFixturePathForScript('certificates');
     // the pre-request script references its cert/key by a path relative to the app's cwd,
     // so allow-list that directory rather than the file's own (non-existent) name
     const appCwd = await app.evaluate(() => process.cwd());
 
     await page.getByTestId('settings-button').click();
     await page.getByRole('tab', { name: 'Security' }).click();
-    await page.getByTestId('dataFolders').fill(getFixturePath('fake.pfx'));
+    await page.getByTestId('dataFolders').fill(getFixturePathForScript('fake.pfx'));
     await page.getByTestId('dataFolders-btn').click();
     await expect.soft(page.getByText('fake.pfx')).toBeVisible();
 
@@ -625,6 +625,7 @@ test.describe('pre-request features tests', () => {
     const dialog = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Close' }) });
     await expect.soft(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect.soft(dialog).toBeHidden();
     await page.locator('body').click();
 
     // send request

@@ -1,9 +1,10 @@
 import os from 'node:os';
+import path from 'node:path';
 
 import { expect, type Page } from '@playwright/test';
 
 import type { InsomniaApp } from '../../playwright/pages';
-import { getFixturePath, loadFixture } from '../../playwright/paths';
+import { getFixturePathForScript, loadFixture } from '../../playwright/paths';
 import { test } from '../../playwright/test';
 
 interface TemplateTagTestCase {
@@ -16,7 +17,7 @@ const templateTagTestCases: Record<string, TemplateTagTestCase[]> = {
   faker: [{ tagPrefix: "{% faker 'guid' %}", expectedResult: result => result.length === 36 }],
   file: [
     {
-      tagPrefix: `{% file '${getFixturePath('files/template-file.txt')}' %}`,
+      tagPrefix: `{% file '${getFixturePathForScript('files/template-file.txt')}' %}`,
       expectedResult: 'File Tag Test',
     },
   ],
@@ -72,7 +73,7 @@ test('All built-in template tags render their expected preview value', async ({ 
   // import request collection and replace the template tag file path with the actual fixture file path
   const text = (await loadFixture('template-tag-collection.yaml')).replace(
     '__TEMPLATE_TAG_FILE_PATH',
-    getFixturePath('files/template-file.txt'),
+    getFixturePathForScript('files/template-file.txt'),
   );
   await app.evaluate(async ({ clipboard }, text) => clipboard.writeText(text), text);
 
@@ -85,7 +86,7 @@ test('All built-in template tags render their expected preview value', async ({ 
   await insomnia.navigationSidebar.requestRow('Common Tag').waitFor();
   await page.getByTestId('settings-button').click();
   await page.getByRole('tab', { name: 'Security' }).click();
-  await page.getByTestId('dataFolders').fill(getFixturePath('files/template-file.txt'));
+  await page.getByTestId('dataFolders').fill(getFixturePathForScript('files/template-file.txt'));
   await page.getByTestId('dataFolders-btn').click();
   await page.locator('.app').press('Escape');
 
@@ -160,7 +161,7 @@ test('Prompt tag caches values under the storage key and re-prompts once cleared
 
   const text = (await loadFixture('template-tag-collection.yaml')).replace(
     '__TEMPLATE_TAG_FILE_PATH',
-    getFixturePath('files/template-file.txt'),
+    getFixturePathForScript('files/template-file.txt'),
   );
   await app.evaluate(async ({ clipboard }, text) => clipboard.writeText(text), text);
 
@@ -224,7 +225,7 @@ test('File tag renders a legible error for a non-existent file path', async ({ p
 
   const text = (await loadFixture('template-tag-collection.yaml')).replace(
     '__TEMPLATE_TAG_FILE_PATH',
-    getFixturePath('files/template-file.txt'),
+    getFixturePathForScript('files/template-file.txt'),
   );
   await app.evaluate(async ({ clipboard }, text) => clipboard.writeText(text), text);
 
@@ -245,7 +246,7 @@ test('File tag renders a legible error for a non-existent file path', async ({ p
   const modal = page.getByRole('dialog');
   const previewError = modal.locator('.danger');
   await expect.soft(previewError).toContainText('Restless cannot access the file');
-  await expect.soft(previewError).toContainText('/path/does/not/exist/nope.txt');
+  await expect.soft(previewError).toContainText(path.resolve('/path/does/not/exist/nope.txt'));
   await modal.getByRole('button', { name: 'Done' }).click();
 
   // The app remains responsive/functional after the render error (does not crash).
@@ -257,7 +258,7 @@ test('Cookie tag renders a legible error for a cookie not present in the jar', a
 
   const text = (await loadFixture('template-tag-collection.yaml')).replace(
     '__TEMPLATE_TAG_FILE_PATH',
-    getFixturePath('files/template-file.txt'),
+    getFixturePathForScript('files/template-file.txt'),
   );
   await app.evaluate(async ({ clipboard }, text) => clipboard.writeText(text), text);
 
@@ -288,7 +289,7 @@ test('Response tag trigger behaviors control when the dependent request is resen
 
   const text = (await loadFixture('template-tag-collection.yaml')).replace(
     '__TEMPLATE_TAG_FILE_PATH',
-    getFixturePath('files/template-file.txt'),
+    getFixturePathForScript('files/template-file.txt'),
   );
   await app.evaluate(async ({ clipboard }, text) => clipboard.writeText(text), text);
 

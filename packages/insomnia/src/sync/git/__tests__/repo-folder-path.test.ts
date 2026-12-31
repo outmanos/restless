@@ -12,7 +12,7 @@ vi.mock('insomnia-data/common', async importOriginal => ({
 }));
 
 describe('isSafeRepoFolderPath', () => {
-  it.each(['', undefined, null, 'specs', 'specs/v1', 'specs\\v1', '.github/workflows', 'specs: v1', 'a/b:c', 'v: specs'])('accepts %j', folderPath => {
+  it.each(['', undefined, null, 'specs', 'specs/v1', 'specs\\v1', '.github/workflows', 'specs: v1', 'a/b:c', 'v: specs', 'git~', 'git~1a', 'my-git~1'])('accepts %j', folderPath => {
     expect(isSafeRepoFolderPath(folderPath)).toBe(true);
   });
 
@@ -25,6 +25,10 @@ describe('isSafeRepoFolderPath', () => {
     '.git ',
     '.git. ./hooks',
     '.git::$INDEX_ALLOCATION',
+    'GIT~1',
+    'git~1/hooks',
+    'a\\git~2',
+    'git~1::$INDEX_ALLOCATION',
     'a/.git:stream/hooks',
     '..::$INDEX_ALLOCATION',
     '..',
