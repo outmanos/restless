@@ -52,6 +52,8 @@ test.describe('Check vault used in environment', () => {
     await page.getByPlaceholder('Enter a name for your Environment').fill('New Global Vault Environment');
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     await page.getByTestId('AddPrivateSubEnvironment').click();
+    // move away, or the button's tooltip covers the new row
+    await page.mouse.move(0, 0);
     // activate created private environment
     await page.getByRole('grid', { name: 'Environments' }).getByText('New Environment').click();
 
@@ -140,6 +142,7 @@ test.describe('Check vault used in environment', () => {
     // allow vault to be accessed by the request
     await page.getByTestId('settings-button').click();
     await page.getByTestId('preferences').waitFor();
+    await page.getByRole('tab', { name: 'Security' }).click();
     await page.locator('text=Enable vault in scripts').click();
     await page.locator('.app').press('Escape');
 
@@ -156,6 +159,8 @@ test.describe('Check vault used in environment', () => {
     await insomnia.navigationSidebar.requestRow('legacy-array-vault').click({
       modifiers: ['ControlOrMeta'],
     });
+    // wait for the switch, so that Send applies to this request
+    await expect.soft(insomnia.navigationSidebar.requestRow('legacy-array-vault')).toHaveAttribute('data-selected', 'true');
 
     // Wait for tab appear
     await expect.soft(page.getByLabel('Restless Tabs').getByText('legacy-array-vault', { exact: true })).toBeVisible();
@@ -176,6 +181,8 @@ test.describe('Check vault used in environment', () => {
     await insomnia.navigationSidebar.requestRow('legacy-object-vault').click({
       modifiers: ['ControlOrMeta'],
     });
+    // wait for the switch, so that Send applies to this request
+    await expect.soft(insomnia.navigationSidebar.requestRow('legacy-object-vault')).toHaveAttribute('data-selected', 'true');
     await expect.soft(page.getByLabel('Restless Tabs').getByText('legacy-object-vault', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Send' }).click();
     await expect.soft(page.locator('[data-testid="response-status-tag"]:visible')).toContainText('200');
@@ -194,6 +201,8 @@ test.describe('Check vault used in environment', () => {
     await insomnia.navigationSidebar.requestRow('legacy-invalid-vault').click({
       modifiers: ['ControlOrMeta'],
     });
+    // wait for the switch, so that Send applies to this request
+    await expect.soft(insomnia.navigationSidebar.requestRow('legacy-invalid-vault')).toHaveAttribute('data-selected', 'true');
     await expect
       .soft(page.getByLabel('Restless Tabs').getByText('legacy-invalid-vault', { exact: true }))
       .toBeVisible();
@@ -208,12 +217,14 @@ test.describe('Check vault used in environment', () => {
 
     // create new global private environment from the sidebar project dropdown
     await insomnia.navigationSidebar.selectProjectDropdownOption({
-      projectName: 'Personal Workspace',
+      projectName: 'My Project',
       actionName: 'Environment',
     });
     await page.getByPlaceholder('Enter a name for your Environment').fill('JSON To Secret Environment');
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     await page.getByTestId('AddPrivateSubEnvironment').click();
+    // move away, or the button's tooltip covers the new row
+    await page.mouse.move(0, 0);
     await page.getByRole('grid', { name: 'Environments' }).getByText('New Environment').click();
 
     const kvTable = page.getByRole('listbox', { name: 'Environment Key Value Pair' });

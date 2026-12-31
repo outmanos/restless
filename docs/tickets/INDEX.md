@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 16 · continuous: 1 · blocked: 0 · parked: 1 · done: 6 · wontfix: 0
+open: 15 · continuous: 1 · blocked: 0 · parked: 1 · done: 7 · wontfix: 0
 
 ## Open
 
@@ -14,7 +14,6 @@ open: 16 · continuous: 1 · blocked: 0 · parked: 1 · done: 6 · wontfix: 0
 | 20 | [Sidebar and export conveniences from upstream](0020-sidebar-and-export-conveniences-from-upstream.md) | collections | all | later |
 | 10 | [Stop a crash when stderr is closed](0010-stop-a-crash-when-stderr-is-closed.md) | desktop | all | medium |
 | 13 | [Keep open tabs right after moving a request or collection](0013-keep-open-tabs-right-after-moving-a-request-or-col.md) | desktop | all | medium |
-| 11 | [Fix secrets in environment tables](0011-fix-secrets-in-environment-tables.md) | editor | all | medium |
 | 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
 | 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
 | 14 | [Say why code generation failed](0014-say-why-code-generation-failed.md) | requests | all | medium |
@@ -44,6 +43,7 @@ Never finished: done again each time (`tickets.py ran`).
 | # | Title | Area | Platform | Priority |
 |---|---|---|---|---|
 | 9 | [Import Postman No Auth as no auth, not inherited](0009-import-postman-no-auth-as-no-auth-not-inherited.md) | collections | all | high |
+| 11 | [Fix secrets in environment tables](0011-fix-secrets-in-environment-tables.md) | editor | all | medium |
 | 5 | [Upgrade jsonpath-plus to 11.3 to stop code running from a filter](0005-upgrade-jsonpath-plus-to-11-3-to-stop-code-running.md) | security | all | high |
 | 6 | [Clear the known vulnerabilities in locked dependencies](0006-clear-the-known-vulnerabilities-in-locked-dependen.md) | security | all | high |
 | 7 | [Keep workspace files out of the .git folder](0007-keep-workspace-files-out-of-the-git-folder.md) | security | all | high |
