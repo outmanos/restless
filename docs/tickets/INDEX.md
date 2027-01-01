@@ -38,7 +38,7 @@ Never finished: done again each time (`tickets.py ran`).
 
 | # | Title | When | Last done | Priority |
 |---|---|---|---|---|
-| 24 | [Update packages and clear security warnings](0024-update-packages-and-clear-security-warnings.md) | before every big merge, and before each release | 2026-12-31 | high |
+| 24 | [Update packages and clear security warnings](0024-update-packages-and-clear-security-warnings.md) | before every big merge, and before each release | 2027-01-01 | high |
 
 ## Parked
 
