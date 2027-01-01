@@ -1,11 +1,12 @@
 ---
 id: 36
 title: Opening Restless during a silent update closes it again
-status: open
+status: done
 area: updates
 platform: windows
 opened: 2027-01-01
 priority: medium
+closed: 2027-01-01
 ---
 
 When an update waits and the user closes Restless, Windows installs it silently in about 15 seconds. Opening Restless in that time starts the old version, and the installer closes it about 4 seconds later. Nothing reopens by itself, so the app seems to vanish.
@@ -13,7 +14,9 @@ When an update waits and the user closes Restless, Windows installs it silently 
 - Seen once on Windows, 2 seconds after closing with X. The update was installed and no stored data was lost. Text typed in those seconds could be lost, not tested.
 - From the code, quitting with Ctrl+Q has the same gap. Since ticket 32 closing with X installs too, so more people can meet it.
 
-Fixed on develop, for updates that start from a version with this change: the old version closes at once and leaves a request, and the installer opens the new version when it is done (`main/update-step-aside.ts`, `scripts/nsisInstall.nsh`). In 18 real silent updates on Windows it opened once, 12 to 16 seconds later, and never by itself. The final installer passed four more runs, among them nine tries to open it during one install. Still to check: the Restart button, and an install for all users.
+Fixed on develop, for updates that start from a version with this change: the old version closes at once and leaves a request, and the installer opens the new version when it is done (`main/update-step-aside.ts`, `scripts/nsisInstall.nsh`). Tested with real silent updates on Windows, for one user and for all users: the new version opens once, 12 to 18 seconds after quitting, as a normal user, also after nine tries during one install. It never opens by itself, and the Restart button still opens exactly one.
+
+Not tested: opening Restless while an administrator prompt waits, or refusing that prompt. The test computer shows no prompts.
 
 Known limits:
 
