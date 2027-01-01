@@ -12,7 +12,7 @@ import { setTemplatingDbAuthToken } from '~/common/templating/liquid-extension-w
 import { initRuntime } from '~/runtimes';
 import { rendererRuntime } from '~/runtimes/runtime.renderer';
 import { database as clientDatabase } from '~/ui/database.client';
-import { applyColorScheme } from '~/ui/plugins/misc';
+import { applyColorScheme, applyThemeForFirstFrame } from '~/ui/plugins/misc';
 import { createServicesProxy } from '~/ui/services-proxy';
 import { clearOAuthWindowSessionId } from '~/ui/spawn-oauth-window';
 import { getInitialEntry } from '~/ui/utils/router';
@@ -75,6 +75,7 @@ if (appSettings.clearOAuth2SessionOnRestart) {
   await clearOAuthWindowSessionId();
 }
 
+applyThemeForFirstFrame(appSettings);
 applyColorScheme(appSettings);
 
 const initialEntry = await getInitialEntry();

@@ -17,6 +17,7 @@ import { getLogDirectory } from './log';
 import { createPluginWindow, destroyPluginWindow, getPluginWindow } from './plugin-window';
 import { hasTitleBarOverlay, setAppMenu } from './title-bar';
 import { isTrustedAppOrigin } from './trusted-origin';
+import { getWindowColors } from './window-colors';
 import { MAIN_WINDOW_SECURITY } from './window-security';
 
 // One pixel under the header, so its bottom border runs beneath the window controls
@@ -244,19 +245,27 @@ export function createWindow(): ElectronBrowserWindow {
   // Chromium reads this when it creates the window controls, so it must come first
   nativeTheme.themeSource = getElectronStorage().getItem('themeSource', 'dark');
 
+  const windowColors = getWindowColors();
+
   const mainBrowserWindow = new BrowserWindow({
     // Make sure we don't initialize the window outside the bounds
     x: isVisibleOnAnyDisplay ? x : undefined,
     y: isVisibleOnAnyDisplay ? y : undefined,
     // Other options
-    backgroundColor: '#18181b',
+    backgroundColor: windowColors.background,
     ...(isMac
       ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 10, y: 9 } }
       : {
           frame: false,
           titleBarStyle: 'hidden' as const,
           ...(hasTitleBarOverlay()
-            ? { titleBarOverlay: { color: '#131316', symbolColor: '#d4d4d8', height: TITLE_BAR_HEIGHT } }
+            ? {
+                titleBarOverlay: {
+                  color: windowColors.titleBar,
+                  symbolColor: windowColors.symbol,
+                  height: TITLE_BAR_HEIGHT,
+                },
+              }
             : {}),
         }),
     fullscreen: fullscreen,

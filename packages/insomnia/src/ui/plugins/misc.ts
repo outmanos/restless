@@ -301,29 +301,54 @@ export function applyColorScheme(settings: ThemeSettings) {
     document.documentElement.style.removeProperty('--logo-accent');
   }
 
+  setTheme(getThemeName(settings), settings.accentColor);
+}
+
+const getThemeName = (settings: ThemeSettings) => {
   const scheme = getColorScheme(settings);
 
   switch (scheme) {
     case 'light': {
-      setTheme(settings.lightTheme, settings.accentColor);
-      break;
+      return settings.lightTheme;
     }
 
     case 'dark': {
-      setTheme(settings.darkTheme, settings.accentColor);
-      break;
+      return settings.darkTheme;
     }
 
     case 'default': {
-      setTheme(settings.theme, settings.accentColor);
-      break;
+      return settings.theme;
     }
 
     default: {
       throw new Error(scheme);
     }
   }
+};
+
+const LAST_THEME_KEY = 'lastTheme';
+const getThemeId = (themeName: string, accentColor?: string) => `${themeName} ${accentColor ?? ''}`;
+
+// Themes can come from plugins, which load after the first frame. Until then, use the styles this theme had last time,
+// or a built-in theme, so borders and placeholders do not flash in the text color.
+export function applyThemeForFirstFrame(settings: ThemeSettings) {
+  try {
+    const themeName = getThemeName(settings);
+    const lastTheme = JSON.parse(window.localStorage.getItem(LAST_THEME_KEY) ?? 'null');
+    const builtInTheme = pickTheme(builtInThemeEntries(), themeName);
+    const themeCSS =
+      lastTheme?.id === getThemeId(themeName, settings.accentColor)
+        ? lastTheme.css
+        : builtInTheme && getThemeCSS(builtInTheme, settings.accentColor);
+    const styleSheet = new CSSStyleSheet();
+    styleSheet.replaceSync(themeCSS);
+    themeStyleSheets.set(themeName, styleSheet);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, styleSheet];
+  } catch (error) {
+    console.warn('[theme] Could not prepare the first frame', error);
+  }
 }
+
 const themeStyleSheets = new Map<string, CSSStyleSheet>();
 let latestThemeRequest = 0;
 
@@ -361,6 +386,12 @@ export const pickTheme = (themes: SerializableTheme[], themeName: string): Seria
   return themes.find(t => t.theme.name === defaultName) ?? builtInThemeEntries().find(t => t.theme.name === defaultName);
 };
 
+const getThemeCSS = (selectedTheme: SerializableTheme, accentColor?: string) => {
+  const themeCSS = generateThemeCSS(applyAccentColor(selectedTheme.theme, accentColor));
+  const { rawCss } = selectedTheme.theme.theme;
+  return typeof rawCss === 'string' ? `${themeCSS}\n\n${rawCss}` : themeCSS;
+};
+
 export async function setTheme(themeName: string, accentColor?: string) {
   if (!document || !('adoptedStyleSheets' in document)) {
     return;
@@ -375,12 +406,7 @@ export async function setTheme(themeName: string, accentColor?: string) {
   themeName = selectedTheme.theme.name;
 
   // Only inject the selected theme
-  let themeCSS = generateThemeCSS(applyAccentColor(selectedTheme.theme, accentColor));
-  const { rawCss } = selectedTheme.theme.theme;
-
-  if (typeof rawCss === 'string') {
-    themeCSS += '\n\n' + rawCss;
-  }
+  const themeCSS = getThemeCSS(selectedTheme, accentColor);
 
   const styleSheet = new CSSStyleSheet();
   await styleSheet.replace(themeCSS);
@@ -398,6 +424,10 @@ export async function setTheme(themeName: string, accentColor?: string) {
 
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, styleSheet];
   await syncTitleBarColors();
+  window.localStorage.setItem(
+    LAST_THEME_KEY,
+    JSON.stringify({ id: getThemeId(themeName, accentColor), css: themeCSS }),
+  );
 }
 
 export const baseTheme: CompleteStyleBlock = {
@@ -463,7 +493,17 @@ export async function syncTitleBarColors() {
       .map(parseCssColor)
       .reduce((result, backdrop) => result.mix(backdrop.alpha(1), backdrop.alpha()), parseCssColor(value))
       .hex();
-  window.main?.setTitleBarColors({ color: dim(backgroundColor), symbolColor: dim(foregroundColor), themeSource });
+  const toHex = (value: string) => parseCssColor(value).hex();
+  window.main?.setTitleBarColors({
+    color: dim(backgroundColor),
+    symbolColor: dim(foregroundColor),
+    themeSource,
+    startColors: {
+      background: toHex(getComputedStyle(document.documentElement).backgroundColor),
+      titleBar: toHex(backgroundColor),
+      symbol: toHex(foregroundColor),
+    },
+  });
 }
 
 // The window controls sit above the page, so dialog backdrops can't darken them
