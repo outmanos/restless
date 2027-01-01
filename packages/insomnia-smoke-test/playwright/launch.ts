@@ -41,6 +41,8 @@ export async function launchInsomnia(
   const app = await playwright._electron.launch({
     cwd,
     executablePath,
+    // Playwright pretends the system is light by default, which makes the app start on a white page
+    colorScheme: null,
     args: [
       // The headless backend reports no pointer, which disables Tailwind's hover styles
       ...(process.env.HEADLESS
