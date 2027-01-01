@@ -26,7 +26,10 @@ const DEFAULT_WIDTH = 1280;
 const DEFAULT_HEIGHT = 720;
 const MINIMUM_WIDTH = 500;
 const MINIMUM_HEIGHT = 400;
+const QUIT_DELAY_MS = 500;
 const browserWindows = new Map<'Restless' | 'HiddenBrowserWindow', ElectronBrowserWindow>();
+// Every open app window. "New Window" can open more than the one in browserWindows
+const mainWindows = new Set<ElectronBrowserWindow>();
 export function getMainWindow(): ElectronBrowserWindow | null {
   return browserWindows.get('Restless') ?? null;
 }
@@ -279,6 +282,7 @@ export function createWindow(): ElectronBrowserWindow {
     mainBrowserWindow.setMenuBarVisibility(false);
   }
   browserWindows.set('Restless', mainBrowserWindow);
+  mainWindows.add(mainBrowserWindow);
 
   // BrowserWindow doesn't have an option for this, so we have to do it manually :(
   if (maximize) {
@@ -333,8 +337,19 @@ export function createWindow(): ElectronBrowserWindow {
   mainBrowserWindow.loadURL(appUrl);
   // Emitted when the window is closed.
   mainBrowserWindow.on('closed', () => {
-    if (browserWindows.get('Restless')) {
-      browserWindows.delete('Restless');
+    mainWindows.delete(mainBrowserWindow);
+    if (browserWindows.get('Restless') === mainBrowserWindow) {
+      const [otherWindow] = mainWindows;
+      otherWindow ? browserWindows.set('Restless', otherWindow) : browserWindows.delete('Restless');
+    }
+    // The plugin and script windows are hidden, and while one is open 'window-all-closed' never fires.
+    // The wait lets an edit made just before closing reach the disk
+    if (!isMac && mainWindows.size === 0) {
+      setTimeout(() => {
+        if (mainWindows.size === 0) {
+          BrowserWindow.getAllWindows().forEach(window => window.destroy());
+        }
+      }, QUIT_DELAY_MS);
     }
   });
 
