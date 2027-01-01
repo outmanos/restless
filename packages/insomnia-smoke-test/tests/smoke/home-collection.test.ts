@@ -12,6 +12,8 @@ test('The collection picked in the New request box is remembered', async ({ page
   // Opening a collection and coming back builds the box again, as a later visit does
   const visitAgain = async () => {
     await insomnia.navigationSidebar.selectWorkspace('My First Collection');
+    // Until it has opened, a click on the project is overtaken by it (ticket 42)
+    await page.waitForURL(/\/workspace\//);
     await toProjectPage();
   };
 
