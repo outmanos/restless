@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { services } from 'insomnia-data';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // secureReadFile backs the templating/plugin/script file-read capability (the `file` tag,
 // `context.util.readFile`, and the sandbox bridge). NeDB stores every model as
@@ -192,5 +192,89 @@ describe('secureReadFile', () => {
     fs.writeFileSync(file, 'hello');
 
     await expect(secureReadFile(file)).resolves.toBe('hello');
+  });
+
+  // Reaches the scratch directory through the PC's own administrative share, where that is switched on.
+  const toNetworkPath = (value: string) => value.replace(/^([A-Za-z]):/, '\\\\localhost\\$1$$');
+  const networkRoot = toNetworkPath(__dirname);
+  const hasLocalShare = process.platform === 'win32' && fs.existsSync(networkRoot);
+
+  describe.runIf(hasLocalShare)('network folders', () => {
+    let allowed: string;
+
+    beforeEach(async () => {
+      const customDir = fs.mkdtempSync(path.join(TEST_ROOT, 'network-'));
+      allowed = toNetworkPath(path.join(customDir, 'allowed'));
+      for (const name of ['allowed', 'allowed-not', 'other']) {
+        fs.mkdirSync(path.join(customDir, name));
+        fs.writeFileSync(path.join(customDir, name, 'data.txt'), name);
+      }
+      await services.settings.patch({ dataFolders: [allowed] });
+    });
+
+    it('reads a file in an allowed network folder, also when written with other slashes', async () => {
+      const { secureReadFile } = await import('../secure-read-file');
+      const file = path.join(allowed, 'data.txt');
+
+      await expect(secureReadFile(file)).resolves.toBe('allowed');
+      await expect(secureReadFile(file.replaceAll('\\', '/'))).resolves.toBe('allowed');
+    });
+
+    it('refuses files outside the allowed network folder', async () => {
+      const { secureReadFile } = await import('../secure-read-file');
+
+      for (const outside of [
+        `${allowed}-not\\data.txt`,
+        `${allowed}\\..\\other\\data.txt`,
+        `${allowed}/../other/data.txt`,
+        `${allowed}\\%2e%2e\\other\\data.txt`,
+        `${allowed}\\..%5cother%5cdata.txt`,
+        `\\\\?\\UNC\\${path.join(allowed, '..', 'other', 'data.txt').slice(2)}`,
+      ]) {
+        await expect(secureReadFile(outside)).rejects.toThrow(/cannot access/);
+      }
+    });
+
+    it('refuses a link in the allowed network folder that leads out of it', async () => {
+      const { secureReadFile } = await import('../secure-read-file');
+      const localAllowed = allowed.replace(/^\\\\localhost\\([A-Za-z])\$/, '$1:');
+
+      for (const type of ['dir', 'junction'] as const) {
+        fs.symlinkSync(path.join(localAllowed, '..', 'other'), path.join(localAllowed, type), type);
+        await expect(secureReadFile(path.join(allowed, type, 'data.txt'))).rejects.toThrow(/cannot access/);
+      }
+    });
+
+    it('refuses a database file reached through the network folder', async () => {
+      await services.settings.patch({ dataFolders: [toNetworkPath(userDataDir)] });
+      const { secureReadFile } = await import('../secure-read-file');
+      fs.writeFileSync(path.join(userDataDir, 'insomnia.Request.db'), 'secret');
+      fs.linkSync(path.join(userDataDir, 'insomnia.Request.db'), path.join(userDataDir, 'alias.txt'));
+
+      for (const name of ['insomnia.Request.db', 'alias.txt']) {
+        await expect(secureReadFile(path.join(toNetworkPath(userDataDir), name))).rejects.toThrow(/cannot access/);
+      }
+    });
+  });
+
+  it.runIf(process.platform === 'win32')('treats another share on the same server as another folder', async () => {
+    const { isPathAllowed } = await import('../secure-read-file');
+
+    expect(isPathAllowed('\\\\server\\share\\a', ['\\\\server\\share']).isAllowed).toBe(true);
+    expect(isPathAllowed('\\\\server\\share2\\a', ['\\\\server\\share']).isAllowed).toBe(false);
+    expect(isPathAllowed('\\\\server\\other\\a', ['\\\\server\\share']).isAllowed).toBe(false);
+  });
+
+  it.runIf(process.platform === 'win32')('does not contact network folders to read a local file', async () => {
+    const customDir = fs.mkdtempSync(path.join(TEST_ROOT, 'custom-'));
+    await services.settings.patch({ dataFolders: ['\\\\server\\share', customDir] });
+    const { secureReadFile } = await import('../secure-read-file');
+    const file = path.join(customDir, 'data.txt');
+    fs.writeFileSync(file, 'local');
+    const realpath = vi.spyOn(fs.promises, 'realpath');
+
+    await expect(secureReadFile(file)).resolves.toBe('local');
+    expect(realpath.mock.calls.filter(([value]) => String(value).startsWith('\\\\'))).toEqual([]);
+    realpath.mockRestore();
   });
 });

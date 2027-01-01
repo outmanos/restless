@@ -19,6 +19,7 @@ import type { extractNunjucksTagFromCoords } from '~/common/templating/utils';
 import { invariant } from '~/common/utils/invariant';
 import { getElectronStorage } from '~/main/electron-storage';
 import { findAppMenuItem, getAppMenu, hasTitleBarOverlay, serializeAppMenu } from '~/main/title-bar';
+import { saveWindowColors, type WindowColors } from '~/main/window-colors';
 
 import { fnOrString } from '../../common/misc';
 import { getAboutDetails } from '../about';
@@ -501,11 +502,18 @@ export function registerElectronHandlers() {
         color,
         symbolColor,
         themeSource,
-      }: { color: string; symbolColor: string; themeSource: typeof nativeTheme.themeSource },
+        startColors,
+      }: {
+        color: string;
+        symbolColor: string;
+        themeSource: typeof nativeTheme.themeSource;
+        startColors: WindowColors;
+      },
     ) => {
-      // Saved so the next launch can set it before creating the window
+      // Saved so the next launch can set them before creating the window
       nativeTheme.themeSource = themeSource;
       getElectronStorage().setItem('themeSource', themeSource);
+      saveWindowColors(startColors);
       if (hasTitleBarOverlay()) {
         BrowserWindow.fromWebContents(event.sender)?.setTitleBarOverlay({ color, symbolColor });
       }

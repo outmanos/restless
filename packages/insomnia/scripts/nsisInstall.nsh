@@ -36,4 +36,24 @@
     FileWrite $0 '{"installer": "nsis"}'
   ${EndIf}
   FileClose $0
+
+  # Restless was opened during a silent update and stepped aside, see src/main/update-step-aside.ts.
+  # Its request is in the user's own folder, also when installing for all users.
+  ${If} $installMode == "all"
+    SetShellVarContext current
+  ${EndIf}
+  StrCpy $1 "false"
+  ${If} ${FileExists} "$LOCALAPPDATA\restless-updater\reopen-requested"
+    Delete "$LOCALAPPDATA\restless-updater\reopen-requested"
+    StrCpy $1 "true"
+  ${EndIf}
+  ${If} $installMode == "all"
+    SetShellVarContext all
+  ${EndIf}
+  ${If} $1 == "true"
+  ${AndIf} ${isUpdated}
+  ${AndIf} ${Silent}
+  ${AndIfNot} ${isForceRun}
+    ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "--updated"
+  ${EndIf}
 !macroend

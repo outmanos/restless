@@ -45,6 +45,21 @@ const MenuItems: FC<{ items: AppMenuItem[]; onAction: (item: AppMenuItem) => voi
   </Menu>
 );
 
+// Underlines the letter that opens the menu together with Alt
+const AccessKeyLabel: FC<{ menu: AppMenuItem }> = ({ menu }) => {
+  const index = menu.mnemonic ? menu.label.toLowerCase().indexOf(menu.mnemonic) : -1;
+  if (index === -1) {
+    return menu.label;
+  }
+  return (
+    <>
+      {menu.label.slice(0, index)}
+      <u className="underline underline-offset-2">{menu.label[index]}</u>
+      {menu.label.slice(index + 1)}
+    </>
+  );
+};
+
 const OVERFLOW_LABEL = 'More';
 const OVERFLOW_BUTTON_WIDTH = 36;
 
@@ -53,6 +68,8 @@ export const TitleBarMenu: FC = () => {
   const [menus, setMenus] = useState<AppMenuItem[]>([]);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(Number.POSITIVE_INFINITY);
+  // Like Windows, show the access keys only while the keyboard is used for the menu bar
+  const [showAccessKeys, setShowAccessKeys] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const widths = useRef<number[]>([]);
 
@@ -117,9 +134,13 @@ export const TitleBarMenu: FC = () => {
     let altAlone = false;
     const cancel = () => {
       altAlone = false;
+      setShowAccessKeys(false);
     };
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       altAlone = event.key === 'Alt' && !event.repeat && !event.ctrlKey && !event.shiftKey && !event.metaKey;
+      if (altAlone) {
+        setShowAccessKeys(true);
+      }
       // Alt+letter opens the menu marked with that letter, like File in a native menu bar
       if (event.altKey && !event.ctrlKey && !event.shiftKey && !event.metaKey && event.key.length === 1) {
         const letter = event.key.toLowerCase();
@@ -141,9 +162,13 @@ export const TitleBarMenu: FC = () => {
       altAlone = false;
       const bar = barRef.current;
       if (!tapped || !bar) {
+        if (event.key === 'Alt') {
+          setShowAccessKeys(false);
+        }
         return;
       }
       if (bar.contains(document.activeElement)) {
+        setShowAccessKeys(false);
         setOpenMenu(null);
         previousFocus.current?.focus();
         return;
@@ -155,7 +180,9 @@ export const TitleBarMenu: FC = () => {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('pointerdown', cancel, true);
+    window.addEventListener('blur', cancel);
     return () => {
+      window.removeEventListener('blur', cancel);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('pointerdown', cancel, true);
@@ -169,6 +196,7 @@ export const TitleBarMenu: FC = () => {
       return;
     }
     if (event.key === 'Escape') {
+      setShowAccessKeys(false);
       previousFocus.current?.focus();
       return;
     }
@@ -225,11 +253,23 @@ export const TitleBarMenu: FC = () => {
             className="h-[26px] shrink-0 rounded-sm px-[8px] text-[13px] text-(--color-font) opacity-80 transition-colors outline-none hover:bg-(--hl-sm) hover:opacity-100 focus-visible:ring-1 focus-visible:ring-(--color-surprise) aria-expanded:bg-(--hl-sm) aria-expanded:opacity-100"
             onHoverStart={() => openMenu && setOpenMenu(menu.label)}
           >
-            {menu.label === OVERFLOW_LABEL ? <Icon icon="ellipsis" /> : menu.label}
+            {menu.label === OVERFLOW_LABEL ? (
+              <Icon icon="ellipsis" />
+            ) : showAccessKeys ? (
+              <AccessKeyLabel menu={menu} />
+            ) : (
+              menu.label
+            )}
           </Button>
           <Popover isNonModal placement="bottom start" offset={2} className={popoverClass}>
             <div onKeyDown={event => moveMenu(event, menu.label)}>
-              <MenuItems items={menu.submenu ?? []} onAction={item => window.main.clickAppMenuItem(item.path)} />
+              <MenuItems
+                items={menu.submenu ?? []}
+                onAction={item => {
+                  setShowAccessKeys(false);
+                  window.main.clickAppMenuItem(item.path);
+                }}
+              />
             </div>
           </Popover>
         </MenuTrigger>

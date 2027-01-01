@@ -84,6 +84,8 @@ test.describe('paste cURL import', () => {
     await insomnia.page.getByRole('button', { name: 'Delete' }).click();
     await insomnia.page.waitForURL(/organization\/[^/]+\/project$/, { timeout: 15_000 });
 
+    // The name box takes the focus when it appears, and a paste would go into it
+    await expect.soft(insomnia.page.getByRole('textbox', { name: 'Project name' })).toBeFocused();
     await pasteCurl(app, insomnia.page);
 
     await expect.soft(insomnia.page.getByText('cURL resources to be imported:')).toBeVisible();

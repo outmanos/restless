@@ -13,6 +13,7 @@ import packageJSON from '../../package.json';
 import { isDevelopment, type UpdateStatus, type UpdateSupport } from '../common/constants';
 import { backup, pruneBackups } from './backup';
 import { ipcMainOn } from './ipc/electron';
+import { markSilentInstall } from './update-step-aside';
 
 const showUpdateStatusToast = (title: string, description?: string) => {
   for (const window of BrowserWindow.getAllWindows()) {
@@ -108,7 +109,9 @@ export const describeUpdateError = (error: unknown): string => {
     return 'GitHub is limiting requests right now. Try again later.';
   }
   const before = raw.slice(0, markup).trim();
-  return before ? `${before} (the rest was a web page, see the log)` : 'The server answered with a web page, see the log.';
+  return before
+    ? `${before} (the rest was a web page, see the log)`
+    : 'The server answered with a web page, see the log.';
 };
 
 // Only a check the user asked for reports "up to date" or a failure. Automatic checks stay quiet,
@@ -129,7 +132,21 @@ const checkForUpdates = async (settings: Settings, { manual }: { manual: boolean
   }
 };
 
+// Set once an update is downloaded, unless the user chose to restart into the installer.
+let installerPathForQuit = '';
+
+const restartAndInstall = () => {
+  installerPathForQuit = '';
+  autoUpdater.quitAndInstall();
+};
+
 const createListeners = () => {
+  // Registered before electron-updater's own quit listener, which starts the installer.
+  app.on('quit', (_event, exitCode) => {
+    if (process.platform === 'win32' && installerPathForQuit && exitCode === 0) {
+      markSilentInstall(installerPathForQuit);
+    }
+  });
   autoUpdater.on('error', error => {
     console.warn(`[updater] Error: ${error.message}`);
     sendUpdateStatus('idle');
@@ -147,7 +164,8 @@ const createListeners = () => {
     sendUpdateStatus('downloading');
     showUpdateStatusToast('Downloading update...');
   });
-  autoUpdater.on('update-downloaded', async ({ version }) => {
+  autoUpdater.on('update-downloaded', async ({ downloadedFile, version }) => {
+    installerPathForQuit = downloadedFile;
     await backup();
     await pruneBackups((await services.settings.get()).maxBackups);
     sendUpdateStatus('readyToRestart');
@@ -166,7 +184,7 @@ const createListeners = () => {
       detail: `A new version of ${appConfig.productName} has been downloaded. Restart to apply it.`,
     });
     if (response === 0) {
-      autoUpdater.quitAndInstall();
+      restartAndInstall();
     }
   });
 };
@@ -203,7 +221,7 @@ export const init = async () => {
   });
   ipcMainOn('applyUpdateAndRestart', () => {
     if (currentUpdateStatus === 'readyToRestart') {
-      autoUpdater.quitAndInstall();
+      restartAndInstall();
     }
   });
   ipcMainOn('manualUpdateCheck', async () => {

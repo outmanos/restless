@@ -44,6 +44,19 @@ describe('normalizeFolderPath', () => {
     });
   });
 
+  it.each([
+    { input: '\\\\server\\share', expected: '\\\\server\\share' },
+    { input: '\\\\server\\share\\', expected: '\\\\server\\share' },
+    { input: '\\\\server\\my share$\\a\\b', expected: '\\\\server\\my share$\\a\\b' },
+    { input: '\\\\server/share\\a//b/', expected: '\\\\server\\share\\a\\b' },
+    // ".." stays inside the share
+    { input: '\\\\server\\share\\a\\..\\b', expected: '\\\\server\\share\\b' },
+    { input: '\\\\server\\share\\..\\other', expected: '\\\\server\\share\\other' },
+    { input: '\\\\server\\share\\..\\..', expected: '\\\\server\\share' },
+  ])('normalizes the network folder "$input" to "$expected"', ({ input, expected }) => {
+    expect(normalizeFolderPath(input)).toBe(expected);
+  });
+
   it('does not throw on a path longer than 4096 characters', () => {
     expect(() => normalizeFolderPath('/' + 'a'.repeat(4096))).not.toThrow();
   });
@@ -163,6 +176,21 @@ describe('validateFolderInput', () => {
       });
     });
   });
+
+  it.each(['\\\\server\\share', '\\\\server\\share\\folder'])('accepts the network folder "%s"', input => {
+    expect(validateFolderInput(input, [])).toEqual({ ok: true, normalizedValue: input });
+    expect(validateFolderInput(input, [input])).toEqual({ ok: false, error: 'Duplicate folders are not allowed.' });
+  });
+
+  it.each(['\\\\', '\\\\server', '\\\\server\\', '\\\\server\\..\\x', '\\\\?\\C:\\x', '\\\\.\\C:\\x'])(
+    'refuses "%s", which names no share',
+    input => {
+      expect(validateFolderInput(input, [])).toEqual({
+        ok: false,
+        error: 'Enter a network folder as "\\\\server\\share".',
+      });
+    },
+  );
 
   it.skipIf(isWindows)('trims leading and trailing whitespace before processing', () => {
     expect(validateFolderInput('  /Users/docs  ', [])).toEqual({

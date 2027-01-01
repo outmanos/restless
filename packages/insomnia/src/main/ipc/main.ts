@@ -57,6 +57,7 @@ import {
 } from '~/main/spectral-ruleset-cache';
 import type { AppMenuItem } from '~/main/title-bar';
 import { keyPair as sealedboxKeyPair, open as sealedboxOpen } from '~/main/utils/sealedbox';
+import type { WindowColors } from '~/main/window-colors';
 import { getSendRequestCallback } from '~/network/unit-test-feature';
 
 import type { HiddenBrowserWindowBridgeAPI } from '../../entry.hidden-window';
@@ -296,7 +297,12 @@ export interface RendererToMainBridgeAPI extends MigrationBridgeAPI {
   electronStorage: electronStorageBridgeAPI;
   getAppMenu: () => Promise<AppMenuItem[]>;
   clickAppMenuItem: (path: number[]) => void;
-  setTitleBarColors: (options: { color: string; symbolColor: string; themeSource: 'system' | 'light' | 'dark' }) => void;
+  setTitleBarColors: (options: {
+    color: string;
+    symbolColor: string;
+    themeSource: 'system' | 'light' | 'dark';
+    startColors: WindowColors;
+  }) => void;
   sync: { resolveConflict: (options: unknown) => void; cancelConflict: (options: unknown) => void };
   showNunjucksContextMenu: (options: {
     key: string;

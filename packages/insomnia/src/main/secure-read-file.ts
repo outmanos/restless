@@ -51,6 +51,7 @@ const isReservedDatabaseFile = (filePath: string) => /^insomnia\..+\.db.*$/i.tes
 const cannotAccessFileError = (securedPath: string) =>
   `Restless cannot access the file "${securedPath}". You must specify which directories Restless can access in ${SECURITY_SETTINGS_PATH_LABEL}`;
 const resolveRealPath = async (filePath: string) => fs.promises.realpath(filePath).catch(() => filePath);
+const isNetworkPath = (filePath: string) => process.platform === 'win32' && /^[\\/]{2}/.test(filePath);
 const statOrNull = async (filePath: string) => fs.promises.stat(filePath).catch(() => null);
 const getUserdataDirectory = () => process.env.INSOMNIA_DATA_PATH || electron.app.getPath('userData');
 // A hard link lets a file be read through a second, innocuously-named path without ever going
@@ -85,7 +86,11 @@ export const assertPathAllowed = async (filePath: string, userAllowList?: string
   // since e.g. macOS symlinks /var to /private/var) so a symlink can't be used to point an
   // allowed directory at a reserved database file or a location outside the allowlist.
   const realPath = await resolveRealPath(securedPath);
-  const realAllowList = await Promise.all(getSecuredFolderAllowList(allowList).map(resolveRealPath));
+  // Only look up allowed network folders for a network path: an unreachable server would otherwise
+  // delay every local file by several seconds.
+  const isOnNetwork = isNetworkPath(securedPath) || isNetworkPath(realPath);
+  const roots = getSecuredFolderAllowList(allowList).filter(root => isOnNetwork || !isNetworkPath(root));
+  const realAllowList = await Promise.all(roots.map(resolveRealPath));
   const { isAllowed: isRealPathAllowed } = isPathAllowed(realPath, realAllowList);
   invariant(
     isRealPathAllowed && !isReservedDatabaseFile(realPath) && !(await isDatabaseFileAlias(realPath)),
