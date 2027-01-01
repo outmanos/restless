@@ -37,6 +37,7 @@ import { registerSocketIOHandlers } from './main/network/socket-io';
 import { registerWebSocketHandlers } from './main/network/websocket';
 import { watchProxySettings } from './main/proxy';
 import { checkIfRestartNeeded } from './main/squirrel-startup';
+import { stepAsideForSilentInstall } from './main/update-step-aside';
 import * as updates from './main/updates';
 import * as windowUtils from './main/window-utils';
 
@@ -48,6 +49,11 @@ const dataPath =
   path.join(app.getPath('userData'), '../', isDevelopment() ? 'insomnia-app' : userDataFolder);
 
 app.setPath('userData', dataPath);
+
+// Before anything opens a file in the data folder or takes the single-instance lock.
+if (stepAsideForSilentInstall()) {
+  process.exit(0);
+}
 
 // A second copy must stop before it touches the logs or the data, which the first one is using.
 // Playwright tests run several copies at once.
