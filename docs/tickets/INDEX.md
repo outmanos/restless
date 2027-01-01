@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 24 · continuous: 1 · blocked: 0 · parked: 1 · done: 12 · wontfix: 0
+open: 23 · continuous: 1 · blocked: 0 · parked: 1 · done: 13 · wontfix: 0
 
 ## Open
 
@@ -18,7 +18,6 @@ open: 24 · continuous: 1 · blocked: 0 · parked: 1 · done: 12 · wontfix: 0
 | 27 | [Small display flaws seen in 0.2.9](0027-small-display-flaws-seen-in-0-2-9.md) | desktop | all | later |
 | 30 | [MCP client files lose data when Restless rewrites them](0030-mcp-client-files-lose-data-when-restless-rewrites.md) | desktop | all | high |
 | 31 | [Network folders cannot be added under Access](0031-network-folders-cannot-be-added-under-access.md) | desktop | windows | medium |
-| 34 | [Blank window when started with the display off](0034-blank-window-when-started-with-the-display-off.md) | desktop | windows | later |
 | 35 | [Text typed just before closing is lost](0035-text-typed-just-before-closing-is-lost.md) | desktop | all | later |
 | 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
 | 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
@@ -55,6 +54,7 @@ Never finished: done again each time (`tickets.py ran`).
 | 28 | [Commit shows an error in a folder cloned with git](0028-commit-shows-an-error-in-a-folder-cloned-with-git.md) | desktop | all | medium |
 | 29 | [Edits to a collection without environments are not saved to its file](0029-edits-to-a-collection-without-environments-are-not.md) | desktop | all | high |
 | 32 | [Closing the window leaves Restless running](0032-closing-the-window-leaves-restless-running.md) | desktop | all | high |
+| 34 | [Blank window when started with the display off](0034-blank-window-when-started-with-the-display-off.md) | desktop | windows | later |
 | 11 | [Fix secrets in environment tables](0011-fix-secrets-in-environment-tables.md) | editor | all | medium |
 | 5 | [Upgrade jsonpath-plus to 11.3 to stop code running from a filter](0005-upgrade-jsonpath-plus-to-11-3-to-stop-code-running.md) | security | all | high |
 | 6 | [Clear the known vulnerabilities in locked dependencies](0006-clear-the-known-vulnerabilities-in-locked-dependen.md) | security | all | high |

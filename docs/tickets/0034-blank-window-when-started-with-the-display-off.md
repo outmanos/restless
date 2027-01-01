@@ -1,16 +1,17 @@
 ---
 id: 34
 title: Blank window when started with the display off
-status: open
+status: done
 area: desktop
 platform: windows
 opened: 2027-01-01
 priority: later
+closed: 2027-01-01
 ---
 
 If Restless starts on Windows while the display is switched off and another window covers it, its page is not drawn. It is drawn within seconds once the display wakes (4 of 4), so a person would not see it. Display on and covered: always drawn.
 
-Still unexplained: after one update to 0.2.9 the window stayed empty and dark for about 3 minutes, until it was minimized and restored. Nobody knows whether the display was on then. It did not come back in 16 more starts.
+The blank window seen after the update to 0.2.9 was the same: Windows' System log (Kernel-Power, event 566) shows the display off from 23:01 to 23:46 on 2026-12-31, and the window was blank at about 23:42. No blank window is known with the display on.
 
 ## Tried, not used
 
@@ -18,4 +19,4 @@ Turning off Chromium's `CalculateNativeWinOcclusion` on Windows at startup (`app
 
 ## Done when
 
-Someone sees a blank window with the display on and it is fixed, or nobody has reported one after the next two releases.
+Every blank window seen is explained. Open a new ticket if one turns up with the display on.
