@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 24 · continuous: 1 · blocked: 0 · parked: 1 · done: 14 · wontfix: 0
+open: 23 · continuous: 1 · blocked: 0 · parked: 1 · done: 15 · wontfix: 0
 
 ## Open
 
@@ -20,7 +20,6 @@ open: 24 · continuous: 1 · blocked: 0 · parked: 1 · done: 14 · wontfix: 0
 | 35 | [Text typed just before closing is lost](0035-text-typed-just-before-closing-is-lost.md) | desktop | all | later |
 | 39 | [Two copies can open the same data](0039-two-copies-can-open-the-same-data.md) | desktop | all | high |
 | 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
-| 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
 | 40 | [A second click does not close an open menu](0040-a-second-click-does-not-close-an-open-menu.md) | menu | all | later |
 | 37 | [Plugins stop in the older of two windows](0037-plugins-stop-in-the-older-of-two-windows.md) | plugins | all | later |
 | 14 | [Say why code generation failed](0014-say-why-code-generation-failed.md) | requests | all | medium |
@@ -58,6 +57,7 @@ Never finished: done again each time (`tickets.py ran`).
 | 32 | [Closing the window leaves Restless running](0032-closing-the-window-leaves-restless-running.md) | desktop | all | high |
 | 34 | [Blank window when started with the display off](0034-blank-window-when-started-with-the-display-off.md) | desktop | windows | later |
 | 11 | [Fix secrets in environment tables](0011-fix-secrets-in-environment-tables.md) | editor | all | medium |
+| 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
 | 5 | [Upgrade jsonpath-plus to 11.3 to stop code running from a filter](0005-upgrade-jsonpath-plus-to-11-3-to-stop-code-running.md) | security | all | high |
 | 6 | [Clear the known vulnerabilities in locked dependencies](0006-clear-the-known-vulnerabilities-in-locked-dependen.md) | security | all | high |
 | 7 | [Keep workspace files out of the .git folder](0007-keep-workspace-files-out-of-the-git-folder.md) | security | all | high |
@@ -70,7 +70,7 @@ Never finished: done again each time (`tickets.py ran`).
 
 Work that is in, with checks still owed (`tickets.py list --unconfirmed`).
 
-- 1 [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) (open)
+- 1 [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) (done)
   - windows: verify Alt+letter opens each top-level menu in the packaged build.
 - 3 [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) (open)
   - windows: verify dark-theme first paint after an update.
