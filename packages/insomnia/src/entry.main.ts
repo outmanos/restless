@@ -49,9 +49,26 @@ const dataPath =
 
 app.setPath('userData', dataPath);
 
+// A second copy must stop before it touches the logs or the data, which the first one is using.
+// Playwright tests run several copies at once.
+if (!process.env.PLAYWRIGHT_TEST && !app.requestSingleInstanceLock()) {
+  process.exit(0);
+}
+
+// Starts that arrive before this copy can open windows
+const earlySecondInstances: string[][] = [];
+let onSecondInstance = (args: string[]) => {
+  earlySecondInstances.push(args);
+};
+app.on('second-instance', (_event, args) => onSecondInstance(args));
+// A copy started while this one is going away must open instead of being turned away. On Linux the updater starts the
+// new version just before it asks this one to quit.
+const makeWayForNextInstance = () => app.releaseSingleInstanceLock();
+app.on('will-quit', makeWayForNextInstance);
+electron.autoUpdater.on('before-quit-for-update', makeWayForNextInstance);
+
 initializeLogging();
 initElectronStorage(dataPath);
-
 
 registerInsomniaProtocols();
 
@@ -272,58 +289,67 @@ const _launchApp = async () => {
   // Disable deep linking in playwright e2e tests in order to run multiple tests in parallel
   if (!process.env.PLAYWRIGHT_TEST) {
     // Deep linking logic - https://www.electronjs.org/docs/latest/tutorial/launch-app-from-url-in-another-app
-    const gotTheLock = app.requestSingleInstanceLock();
-    if (!gotTheLock) {
-      console.error('[app] Failed to get instance lock');
-      app.quit();
-    } else {
-      // Called when second instance launched with args (Windows/Linux)
-      app.on('second-instance', async (_1, args) => {
-        console.log('[main] Second instance listener received:', args.join('||'));
-        window = windowUtils.createWindowsAndReturnMain();
-        if (window) {
-          if (window.isMinimized()) {
-            window.restore();
-          }
-          window.focus();
-        }
-        const lastArg = args.slice(-1).join(',');
-        console.log('[main] Open Deep Link URL sent from second instance', lastArg);
-        const folderDeepLink = await toOpenFolderDeepLink(lastArg);
-        window.webContents.send('shell:open', folderDeepLink || lastArg);
-      });
+    let canOpenLinks = false;
+    const earlyLinks: string[] = [];
+    // Called when second instance launched with args (Windows/Linux)
+    onSecondInstance = async args => {
+      console.log('[main] Second instance listener received:', args.join('||'));
       window = windowUtils.createWindowsAndReturnMain();
-
-      openDeepLinkUrl = async (url: string) => {
-        console.log('[main] Open Deep Link URL', url);
-        window = windowUtils.createWindowsAndReturnMain();
-        if (window) {
-          if (window.isMinimized()) {
-            window.restore();
-          }
-          window.focus();
-        } else {
-          window = windowUtils.createWindowsAndReturnMain();
+      if (window) {
+        if (window.isMinimized()) {
+          window.restore();
         }
-        return window.webContents.send('shell:open', url);
-      };
-
-      app.on('open-url', (_event, url) => {
-        openDeepLinkUrl(url);
-      });
-      // macOS Finder "Open With" → Insomnia for a folder (declared as a folder
-      // document type in electron-builder.config.js). Only folders are adopted.
-      app.on('open-file', async (event, filePath) => {
-        event.preventDefault();
-        const folderDeepLink = await toOpenFolderDeepLink(filePath);
-        if (folderDeepLink) {
-          openDeepLinkUrl(folderDeepLink);
-        }
-      });
-      ipcMainOn('openDeepLink', (_event, url) => {
-        openDeepLinkUrl(url);
-      });
+        window.focus();
+      }
+      const lastArg = args.slice(-1).join(',');
+      console.log('[main] Open Deep Link URL sent from second instance', lastArg);
+      const link = (await toOpenFolderDeepLink(lastArg)) || lastArg;
+      if (canOpenLinks) {
+        window.webContents.send('shell:open', link);
+      } else {
+        earlyLinks.push(link);
+      }
+    };
+    ipcMainOnce('halfSecondAfterAppStart', () => {
+      canOpenLinks = true;
+      for (const link of earlyLinks.splice(0)) {
+        window.webContents.send('shell:open', link);
+      }
+    });
+    window = windowUtils.createWindowsAndReturnMain();
+    for (const args of earlySecondInstances.splice(0)) {
+      onSecondInstance(args);
     }
+
+    openDeepLinkUrl = async (url: string) => {
+      console.log('[main] Open Deep Link URL', url);
+      window = windowUtils.createWindowsAndReturnMain();
+      if (window) {
+        if (window.isMinimized()) {
+          window.restore();
+        }
+        window.focus();
+      } else {
+        window = windowUtils.createWindowsAndReturnMain();
+      }
+      return window.webContents.send('shell:open', url);
+    };
+
+    app.on('open-url', (_event, url) => {
+      openDeepLinkUrl(url);
+    });
+    // macOS Finder "Open With" → Insomnia for a folder (declared as a folder
+    // document type in electron-builder.config.js). Only folders are adopted.
+    app.on('open-file', async (event, filePath) => {
+      event.preventDefault();
+      const folderDeepLink = await toOpenFolderDeepLink(filePath);
+      if (folderDeepLink) {
+        openDeepLinkUrl(folderDeepLink);
+      }
+    });
+    ipcMainOn('openDeepLink', (_event, url) => {
+      openDeepLinkUrl(url);
+    });
   } else {
     window = windowUtils.createWindowsAndReturnMain();
   }
