@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 20 · continuous: 1 · blocked: 0 · parked: 1 · done: 19 · wontfix: 0
+open: 21 · continuous: 1 · blocked: 0 · parked: 1 · done: 19 · wontfix: 0
 
 ## Open
 
@@ -18,6 +18,7 @@ open: 20 · continuous: 1 · blocked: 0 · parked: 1 · done: 19 · wontfix: 0
 | 27 | [Small display flaws seen in 0.2.9](0027-small-display-flaws-seen-in-0-2-9.md) | desktop | all | later |
 | 30 | [MCP client files lose data when Restless rewrites them](0030-mcp-client-files-lose-data-when-restless-rewrites.md) | desktop | all | high |
 | 35 | [Text typed just before closing is lost](0035-text-typed-just-before-closing-is-lost.md) | desktop | all | later |
+| 42 | [A quick click back to the project is ignored](0042-a-quick-click-back-to-the-project-is-ignored.md) | desktop | all | later |
 | 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
 | 40 | [A second click does not close an open menu](0040-a-second-click-does-not-close-an-open-menu.md) | menu | all | later |
 | 37 | [Plugins stop in the older of two windows](0037-plugins-stop-in-the-older-of-two-windows.md) | plugins | all | later |
