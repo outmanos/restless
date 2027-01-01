@@ -82,4 +82,35 @@ test.describe('title bar menu', () => {
     await page.keyboard.press('Escape');
     await softly(page.getByRole('menu')).toBeHidden();
   });
+
+  test('shows and uses a different Alt access key for every menu', async ({ page }) => {
+    const menubar = page.getByRole('menubar', { name: 'Application menu' });
+    const underlined = menubar.locator('u');
+    await softly(menubar.getByRole('button', { name: 'File' })).toBeVisible();
+    await softly(underlined).toHaveCount(0);
+
+    await page.keyboard.press('Alt');
+    await softly(menubar.getByRole('button').first()).toBeFocused();
+    await softly(underlined).toHaveCount(await menubar.getByRole('button').count());
+    const keys = await underlined.allInnerTexts();
+    expect.soft(new Set(keys.map(key => key.toLowerCase())).size, `access keys ${keys}`).toBe(keys.length);
+
+    await page.keyboard.press('Escape');
+    await softly(underlined).toHaveCount(0);
+
+    for (const [index, key] of keys.entries()) {
+      await page.keyboard.press(`Alt+${key.toLowerCase()}`);
+      await softly(menubar.getByRole('button').nth(index)).toHaveAttribute('aria-expanded', 'true');
+      await softly(page.getByRole('menu')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await softly(page.getByRole('menu')).toBeHidden();
+    }
+
+    await page.keyboard.press('Alt');
+    await softly(underlined).toHaveCount(keys.length);
+    await page.keyboard.press('Alt+v');
+    await page.getByRole('menuitem', { name: 'Toggle Sidebar' }).press('Enter');
+    await softly(page.getByRole('menu')).toBeHidden();
+    await softly(underlined).toHaveCount(0);
+  });
 });
