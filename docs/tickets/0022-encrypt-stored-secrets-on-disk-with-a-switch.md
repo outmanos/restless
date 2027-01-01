@@ -34,3 +34,5 @@ Upstream commits (Kong/insomnia), in order: a898cc85d, cd5c911d4, 58a7bd613, 575
 ## Done when
 
 A new and an existing install store no plain text secret in the encrypted fields, switching off and on again keeps every value, `rl` reads the data with the exported key, a missing key never overwrites data, and upstream's tests pass.
+
+Only then, and not before, add it to the features in the README and on the website, and change the "Planned" line in `docs/wiki/Decisions.md` (owner, 2027-01-01). Say that files and exports stay plain text.
