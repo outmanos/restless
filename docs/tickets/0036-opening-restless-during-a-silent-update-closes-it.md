@@ -13,7 +13,7 @@ When an update waits and the user closes Restless, Windows installs it silently 
 - Seen once on Windows, 2 seconds after closing with X. The update was installed and no stored data was lost. Text typed in those seconds could be lost, not tested.
 - From the code, quitting with Ctrl+Q has the same gap. Since ticket 32 closing with X installs too, so more people can meet it.
 
-Fixed on develop, for updates that start from a version with this change: the old version closes at once and leaves a request, and the installer opens the new version when it is done (`main/update-step-aside.ts`, `scripts/nsisInstall.nsh`). In 18 real silent updates on Windows it opened once, 12 to 16 seconds later, and never by itself. Still to check: the final installer, and an install for all users.
+Fixed on develop, for updates that start from a version with this change: the old version closes at once and leaves a request, and the installer opens the new version when it is done (`main/update-step-aside.ts`, `scripts/nsisInstall.nsh`). In 18 real silent updates on Windows it opened once, 12 to 16 seconds later, and never by itself. The final installer passed four more runs, among them nine tries to open it during one install. Still to check: the Restart button, and an install for all users.
 
 Known limits:
 
