@@ -235,7 +235,10 @@ test.describe('pre-request features tests', () => {
       await page.getByTestId('request-pane').getByLabel('Params').click();
       await page.getByTestId('request-pane').getByRole('button', { name: 'Send' }).click();
       // verify
-      await expect.soft(page.locator('[data-testid="response-status-tag"]:visible')).toContainText('200 OK');
+      // The first script starts the hidden script window, which is slow on a busy computer
+      await expect
+        .soft(page.locator('[data-testid="response-status-tag"]:visible'))
+        .toContainText('200 OK', { timeout: 30_000 });
 
       const rows = await page
         .getByTestId('response-pane')

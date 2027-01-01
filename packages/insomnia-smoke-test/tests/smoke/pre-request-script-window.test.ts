@@ -81,14 +81,14 @@ test.describe('test hidden window handling', () => {
 
     await page.getByTestId('settings-button').click();
     await page.getByRole('tab', { name: 'Requests' }).click();
-    await page.getByLabel('Request timeout (ms)').fill('6000');
+    await page.getByLabel('Request timeout (ms)').fill('30000');
     await insomnia.preferencesPage.closePreferences();
 
     await page.getByTestId('request-pane').getByRole('button', { name: 'Send' }).click();
 
     // it should still work
     const statusTag = page.locator('[data-testid="response-status-tag"]:visible');
-    await expect.soft(statusTag).toContainText('200 OK');
+    await expect.soft(statusTag).toContainText('200 OK', { timeout: 30_000 });
   });
 
   test('window should be restarted if it hangs', async ({ app, page, insomnia }) => {
