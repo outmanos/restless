@@ -5,16 +5,17 @@ status: open
 area: desktop
 platform: windows
 opened: 2027-01-01
-priority: medium
+priority: later
 ---
 
-If Restless starts on Windows while the display is switched off and another window covers it, its page is never drawn: an empty dark window with only its minimize, maximize and close buttons. Bringing it to the front does not help, minimizing and restoring does.
+If Restless starts on Windows while the display is switched off and another window covers it, its page is not drawn. It is drawn within seconds once the display wakes (4 of 4), so a person would not see it. Display on and covered: always drawn.
 
-- Display off and covered: blank in all 4 runs that count. Display on and covered: drawn normally in all 4. Earlier runs seemed to show that being covered is enough, but the display had switched itself off during them.
-- The blank window after the update to 0.2.9 fits this, but nobody knows whether the display was off then.
-- The log shows a normal start with no errors. Not checked on 0.2.8.
-- Fix being tested: turn off Chromium's `CalculateNativeWinOcclusion` on Windows, in `entry.main.ts`.
+Still unexplained: after one update to 0.2.9 the window stayed empty and dark for about 3 minutes, until it was minimized and restored. Nobody knows whether the display was on then. It did not come back in 16 more starts.
+
+## Tried, not used
+
+Turning off Chromium's `CalculateNativeWinOcclusion` on Windows at startup (`app.commandLine.appendSwitch('disable-features', ...)` in `entry.main.ts`) works: drawn 12 of 12 times instead of 0 of 6. It also keeps the app drawing while it is covered, for every user, to cure something nobody sees. Use it if the blank window turns up with the display on.
 
 ## Done when
 
-Restless draws its page when it starts covered with the display off, tested on Windows at least 10 times, and uses hardly any processor time while covered.
+Someone sees a blank window with the display on and it is fixed, or nobody has reported one after the next two releases.
