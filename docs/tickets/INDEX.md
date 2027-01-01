@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 21 · continuous: 1 · blocked: 0 · parked: 1 · done: 17 · wontfix: 0
+open: 20 · continuous: 1 · blocked: 0 · parked: 1 · done: 19 · wontfix: 0
 
 ## Open
 
@@ -27,8 +27,7 @@ open: 21 · continuous: 1 · blocked: 0 · parked: 1 · done: 17 · wontfix: 0
 | 22 | [Encrypt stored secrets on disk, with a switch](0022-encrypt-stored-secrets-on-disk-with-a-switch.md) | security | all | medium |
 | 23 | [Replace packages with no in-range security fix](0023-replace-packages-with-no-in-range-security-fix.md) | security | all | high |
 | 18 | [Git: new folders and system credentials](0018-git-new-folders-and-system-credentials.md) | sync | all | medium |
-| 3 | [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) | theme | all | high |
-| 38 | [Light theme flickers dark at launch](0038-light-theme-flickers-dark-at-launch.md) | theme | windows | later |
+| 41 | [Logo screen ignores the theme's own background](0041-logo-screen-ignores-the-theme-s-own-background.md) | theme | all | later |
 
 ## Continuous
 
@@ -62,6 +61,8 @@ Never finished: done again each time (`tickets.py ran`).
 | 7 | [Keep workspace files out of the .git folder](0007-keep-workspace-files-out-of-the-git-folder.md) | security | all | high |
 | 33 | [Update the sandbox's own copy of fast-uri](0033-update-the-sandbox-s-own-copy-of-fast-uri.md) | security | all | high |
 | 8 | [Do not treat other YAML files as collections in Git conflicts](0008-do-not-treat-other-yaml-files-as-collections-in-gi.md) | sync | all | high |
+| 3 | [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) | theme | all | high |
+| 38 | [Light theme flickers dark at launch](0038-light-theme-flickers-dark-at-launch.md) | theme | windows | later |
 | 2 | [Suppress the update prompt when Restless was not running](0002-suppress-the-update-prompt-when-restless-was-not-r.md) | updates | all | high |
 | 36 | [Opening Restless during a silent update closes it again](0036-opening-restless-during-a-silent-update-closes-it.md) | updates | windows | medium |
 | 4 | [Review newer Kong/Insomnia commits for relevant improvements](0004-review-newer-kong-insomnia-commits-for-relevant-im.md) | upstream | all | medium |
@@ -72,7 +73,7 @@ Work that is in, with checks still owed (`tickets.py list --unconfirmed`).
 
 - 1 [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) (done)
   - windows: verify Alt+letter opens each top-level menu in the packaged build.
-- 3 [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) (open)
+- 3 [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) (done)
   - windows: verify dark-theme first paint after an update.
 - 7 [Keep workspace files out of the .git folder](0007-keep-workspace-files-out-of-the-git-folder.md) (done)
   - windows: a workspace cannot be saved in .git. or .git::$INDEX_ALLOCATION
