@@ -15,7 +15,7 @@ In 0.2.9 a second copy opens the data files before it asks for the single-instan
 
 - Seen on Linux too: at 30 ms the second copy failed while opening the data and kept running without a window.
 
-Fixed on develop: the lock is asked for first, before logs and data. Links that arrive during startup wait until the window can open them. The lock is given up when the app quits, because the Linux updater starts the new version before the old one is gone. Linux passes: pairs 0-800 ms apart, and closing and reopening 20 of 20. Still to check on Windows.
+Fixed on develop: the lock is asked for first, before logs and data. Links that arrive during startup wait until the window can open them. The lock is kept until the process has ended, because Chromium still has files open until then. Only the Linux updater gives it up earlier, because it starts the new version before the old one is gone. Linux passes: pairs 0-800 ms apart, and closing and reopening 20 of 20. Still to check on Windows.
 
 ## Done when
 

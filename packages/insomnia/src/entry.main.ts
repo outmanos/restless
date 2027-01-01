@@ -67,11 +67,11 @@ let onSecondInstance = (args: string[]) => {
   earlySecondInstances.push(args);
 };
 app.on('second-instance', (_event, args) => onSecondInstance(args));
-// A copy started while this one is going away must open instead of being turned away. On Linux the updater starts the
-// new version just before it asks this one to quit.
-const makeWayForNextInstance = () => app.releaseSingleInstanceLock();
-app.on('will-quit', makeWayForNextInstance);
-electron.autoUpdater.on('before-quit-for-update', makeWayForNextInstance);
+// On Linux the updater starts the new version just before it asks this one to quit, so it must not be turned away.
+// Otherwise the lock is kept until this process has ended, because Chromium still has files open until then.
+if (process.platform === 'linux') {
+  electron.autoUpdater.on('before-quit-for-update', () => app.releaseSingleInstanceLock());
+}
 
 initializeLogging();
 initElectronStorage(dataPath);
