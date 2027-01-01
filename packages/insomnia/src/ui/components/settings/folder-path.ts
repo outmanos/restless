@@ -1,4 +1,19 @@
+// Windows resolves \\server\share as one root, so ".." can never leave the share.
+const NETWORK_ROOT = /^\\\\[^\\/]+\\[^\\/]+/;
+// \\?\ and \\.\ reach local drives and devices, and "." or ".." name no server or share.
+const isNetworkFolder = (value: string) =>
+  NETWORK_ROOT.test(value) &&
+  !value
+    .split('\\')
+    .slice(2, 4)
+    .some(name => ['?', '.', '..'].includes(name));
+
 const getPathRoot = (value: string) => {
+  const networkRootMatch = value.match(NETWORK_ROOT);
+  if (networkRootMatch) {
+    return networkRootMatch[0];
+  }
+
   const windowsRootMatch = value.match(/^[A-Za-z]:\\/);
   if (windowsRootMatch) {
     return windowsRootMatch[0];
@@ -38,12 +53,16 @@ const normalizePathSegments = (value: string, separator: '/' | '\\') => {
     return joinedSegments;
   }
 
-  return `${root}${joinedSegments}`;
+  return joinedSegments && !/[\\/]$/.test(root) ? `${root}${separator}${joinedSegments}` : `${root}${joinedSegments}`;
 };
 
 export const normalizeFolderPath = (value: string) => {
-  const separator = /^[A-Za-z]:[\\/]/.test(value) ? '\\' : '/';
-  const collapsedSeparators = value.replace(/[\\/]+/g, separator);
+  const isNetworkPath = value.startsWith('\\\\');
+  const separator = isNetworkPath || /^[A-Za-z]:[\\/]/.test(value) ? '\\' : '/';
+  const collapsedSeparators = (isNetworkPath ? '\\' : '') + value.replace(/[\\/]+/g, separator);
+  if (isNetworkPath && !isNetworkFolder(collapsedSeparators)) {
+    return collapsedSeparators;
+  }
   const normalized = normalizePathSegments(collapsedSeparators, separator);
   const root = getPathRoot(normalized);
 
@@ -63,6 +82,10 @@ export function validateFolderInput(input: string, existing: string[]): FolderVa
   }
 
   const normalized = normalizeFolderPath(trimmed);
+  if (normalized.startsWith('\\\\') && !isNetworkFolder(normalized)) {
+    return { ok: false, error: 'Enter a network folder as "\\\\server\\share".' };
+  }
+
   if (trimmed !== normalized) {
     return { ok: false, error: `Invalid folder path format. Did you mean "${normalized}"?` };
   }
