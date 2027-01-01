@@ -49,6 +49,8 @@ test.describe('Global Environments', () => {
     await page.getByLabel('Create', { exact: true }).getByText('Environment').click();
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     await page.getByTestId('AddPrivateSubEnvironment').click();
+    // The help bubble under the pointer can cover the new row
+    await page.mouse.move(0, 0);
     await page.getByLabel('New Environment').click();
     await page.getByLabel('New Environment').getByLabel('Project Actions').click();
     await page.getByText('Duplicate').click();
