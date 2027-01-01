@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 23 · continuous: 1 · blocked: 0 · parked: 1 · done: 12 · wontfix: 0
+open: 24 · continuous: 1 · blocked: 0 · parked: 1 · done: 12 · wontfix: 0
 
 ## Open
 
@@ -18,7 +18,7 @@ open: 23 · continuous: 1 · blocked: 0 · parked: 1 · done: 12 · wontfix: 0
 | 27 | [Small display flaws seen in 0.2.9](0027-small-display-flaws-seen-in-0-2-9.md) | desktop | all | later |
 | 30 | [MCP client files lose data when Restless rewrites them](0030-mcp-client-files-lose-data-when-restless-rewrites.md) | desktop | all | high |
 | 31 | [Network folders cannot be added under Access](0031-network-folders-cannot-be-added-under-access.md) | desktop | windows | medium |
-| 34 | [Blank window when started behind another window](0034-blank-window-when-started-behind-another-window.md) | desktop | windows | high |
+| 34 | [Blank window when started with the display off](0034-blank-window-when-started-with-the-display-off.md) | desktop | windows | medium |
 | 35 | [Text typed just before closing is lost](0035-text-typed-just-before-closing-is-lost.md) | desktop | all | later |
 | 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
 | 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
@@ -30,6 +30,7 @@ open: 23 · continuous: 1 · blocked: 0 · parked: 1 · done: 12 · wontfix: 0
 | 23 | [Replace packages with no in-range security fix](0023-replace-packages-with-no-in-range-security-fix.md) | security | all | high |
 | 18 | [Git: new folders and system credentials](0018-git-new-folders-and-system-credentials.md) | sync | all | medium |
 | 3 | [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) | theme | all | high |
+| 38 | [Light theme flickers dark at launch](0038-light-theme-flickers-dark-at-launch.md) | theme | windows | later |
 | 36 | [Opening Restless during a silent update closes it again](0036-opening-restless-during-a-silent-update-closes-it.md) | updates | windows | medium |
 
 ## Continuous
