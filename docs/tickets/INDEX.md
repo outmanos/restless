@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 22 · continuous: 1 · blocked: 0 · parked: 1 · done: 11 · wontfix: 0
+open: 23 · continuous: 1 · blocked: 0 · parked: 1 · done: 12 · wontfix: 0
 
 ## Open
 
@@ -18,11 +18,11 @@ open: 22 · continuous: 1 · blocked: 0 · parked: 1 · done: 11 · wontfix: 0
 | 27 | [Small display flaws seen in 0.2.9](0027-small-display-flaws-seen-in-0-2-9.md) | desktop | all | later |
 | 30 | [MCP client files lose data when Restless rewrites them](0030-mcp-client-files-lose-data-when-restless-rewrites.md) | desktop | all | high |
 | 31 | [Network folders cannot be added under Access](0031-network-folders-cannot-be-added-under-access.md) | desktop | windows | medium |
-| 32 | [Closing the window leaves Restless running](0032-closing-the-window-leaves-restless-running.md) | desktop | all | high |
-| 34 | [Blank window once after an update](0034-blank-window-once-after-an-update.md) | desktop | windows | later |
+| 34 | [Blank window when started behind another window](0034-blank-window-when-started-behind-another-window.md) | desktop | windows | high |
 | 35 | [Text typed just before closing is lost](0035-text-typed-just-before-closing-is-lost.md) | desktop | all | later |
 | 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
 | 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
+| 37 | [Plugins stop in the older of two windows](0037-plugins-stop-in-the-older-of-two-windows.md) | plugins | all | later |
 | 14 | [Say why code generation failed](0014-say-why-code-generation-failed.md) | requests | all | medium |
 | 19 | [MCP: calls view, headers and copy as cURL](0019-mcp-calls-view-headers-and-copy-as-curl.md) | requests | all | medium |
 | 26 | [Clicks right after a change can be lost](0026-clicks-right-after-a-change-can-be-lost.md) | requests | all | medium |
@@ -30,6 +30,7 @@ open: 22 · continuous: 1 · blocked: 0 · parked: 1 · done: 11 · wontfix: 0
 | 23 | [Replace packages with no in-range security fix](0023-replace-packages-with-no-in-range-security-fix.md) | security | all | high |
 | 18 | [Git: new folders and system credentials](0018-git-new-folders-and-system-credentials.md) | sync | all | medium |
 | 3 | [Remove dark-theme text flash on first paint](0003-remove-dark-theme-text-flash-on-first-paint.md) | theme | all | high |
+| 36 | [Opening Restless during a silent update closes it again](0036-opening-restless-during-a-silent-update-closes-it.md) | updates | windows | medium |
 
 ## Continuous
 
@@ -52,6 +53,7 @@ Never finished: done again each time (`tickets.py ran`).
 | 9 | [Import Postman No Auth as no auth, not inherited](0009-import-postman-no-auth-as-no-auth-not-inherited.md) | collections | all | high |
 | 28 | [Commit shows an error in a folder cloned with git](0028-commit-shows-an-error-in-a-folder-cloned-with-git.md) | desktop | all | medium |
 | 29 | [Edits to a collection without environments are not saved to its file](0029-edits-to-a-collection-without-environments-are-not.md) | desktop | all | high |
+| 32 | [Closing the window leaves Restless running](0032-closing-the-window-leaves-restless-running.md) | desktop | all | high |
 | 11 | [Fix secrets in environment tables](0011-fix-secrets-in-environment-tables.md) | editor | all | medium |
 | 5 | [Upgrade jsonpath-plus to 11.3 to stop code running from a filter](0005-upgrade-jsonpath-plus-to-11-3-to-stop-code-running.md) | security | all | high |
 | 6 | [Clear the known vulnerabilities in locked dependencies](0006-clear-the-known-vulnerabilities-in-locked-dependen.md) | security | all | high |
