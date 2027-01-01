@@ -2,7 +2,7 @@
 
 Made by `tools/tickets.py index`; do not edit by hand. How tickets work: [README.md](README.md).
 
-open: 21 · continuous: 1 · blocked: 0 · parked: 1 · done: 10 · wontfix: 0
+open: 22 · continuous: 1 · blocked: 0 · parked: 1 · done: 10 · wontfix: 0
 
 ## Open
 
@@ -19,6 +19,7 @@ open: 21 · continuous: 1 · blocked: 0 · parked: 1 · done: 10 · wontfix: 0
 | 30 | [MCP client files lose data when Restless rewrites them](0030-mcp-client-files-lose-data-when-restless-rewrites.md) | desktop | all | high |
 | 31 | [Network folders cannot be added under Access](0031-network-folders-cannot-be-added-under-access.md) | desktop | windows | medium |
 | 32 | [Closing the window leaves Restless running](0032-closing-the-window-leaves-restless-running.md) | desktop | all | high |
+| 34 | [Blank window once after an update](0034-blank-window-once-after-an-update.md) | desktop | windows | later |
 | 12 | [Environment picker: keep the scroll position and add a filter](0012-environment-picker-keep-the-scroll-position-and-ad.md) | editor | all | medium |
 | 1 | [Add Alt access keys to menu bar items](0001-add-alt-access-keys-to-menu-bar-items.md) | menu | windows | high |
 | 14 | [Say why code generation failed](0014-say-why-code-generation-failed.md) | requests | all | medium |
