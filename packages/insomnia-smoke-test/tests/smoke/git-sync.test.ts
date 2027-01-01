@@ -88,6 +88,8 @@ test.describe('Git Sync', () => {
     // Creating the collection focused the sidebar on it; back out before selecting the project.
     await insomnia.navigationSidebar.backToAllProjects();
     await insomnia.navigationSidebar.selectProject(GIT_PROJECT_NAME);
+    // The Git menu is built again with the project's page, which closes it if it is open
+    await page.getByRole('button', { name: 'Select target API collection' }).waitFor();
     await page.getByTestId('git-dropdown').click();
     await page.getByRole('menuitemradio', { name: 'Commit' }).click();
     await page.locator('button[name="Stage all changes"]').click();

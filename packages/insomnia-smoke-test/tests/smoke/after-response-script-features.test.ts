@@ -164,7 +164,8 @@ test.describe('after-response script features tests', () => {
     await page.getByTestId('request-pane').getByRole('button', { name: 'Send' }).click();
 
     // verify response
-    await expect.soft(statusTag).toContainText('200 OK');
+    // The first script starts the hidden script window, which is slow on a busy computer
+    await expect.soft(statusTag).toContainText('200 OK', { timeout: 30_000 });
 
     // verify
     await page.getByTestId('response-pane').getByRole('tab', { name: 'Tests' }).click();
