@@ -1,14 +1,20 @@
-# restless
+<p align="center"><img src="packages/insomnia/src/icons/icon.svg" alt="" width="128"></p>
 
-[![release](https://img.shields.io/github/v/release/outmanos/restless.svg?color=7c6cf0)](https://github.com/outmanos/restless/releases/latest)
-[![CI](https://github.com/outmanos/restless/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/outmanos/restless/actions/workflows/ci.yml)
-[![license](https://img.shields.io/github/license/outmanos/restless.svg)](LICENSE)
+<h1 align="center">restless</h1>
 
-[![Windows installer](https://img.shields.io/badge/Windows-installer-7c6cf0)](https://github.com/outmanos/restless/releases/latest)
-[![macOS Apple Silicon, unsigned](https://img.shields.io/badge/macOS-Apple_Silicon,_unsigned-7c6cf0)](https://github.com/outmanos/restless/releases/latest)
-[![Linux AppImage, deb, rpm](https://img.shields.io/badge/Linux-AppImage,_deb,_rpm-7c6cf0)](https://github.com/outmanos/restless/releases/latest)
-[![Arch, CachyOS, Manjaro](https://img.shields.io/badge/Arch-PKGBUILD-7c6cf0)](https://github.com/outmanos/restless/wiki/Installation#arch-cachyos-and-manjaro)
-[![Command line rl](https://img.shields.io/badge/Command_line-rl-7c6cf0)](https://github.com/outmanos/restless/wiki/Command-Line)
+<p align="center">
+  <a href="https://github.com/outmanos/restless/releases/latest"><img src="https://img.shields.io/github/v/release/outmanos/restless.svg?color=7c6cf0" alt="release"></a>
+  <a href="https://github.com/outmanos/restless/actions/workflows/ci.yml"><img src="https://github.com/outmanos/restless/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/outmanos/restless.svg" alt="license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/outmanos/restless/releases/latest"><img src="https://img.shields.io/badge/Windows-installer-7c6cf0" alt="Windows installer"></a>
+  <a href="https://github.com/outmanos/restless/releases/latest"><img src="https://img.shields.io/badge/macOS-Apple_Silicon,_unsigned-7c6cf0" alt="macOS Apple Silicon, unsigned"></a>
+  <a href="https://github.com/outmanos/restless/releases/latest"><img src="https://img.shields.io/badge/Linux-AppImage,_deb,_rpm-7c6cf0" alt="Linux AppImage, deb, rpm"></a>
+  <a href="https://github.com/outmanos/restless/wiki/Installation#arch-cachyos-and-manjaro"><img src="https://img.shields.io/badge/Arch-PKGBUILD-7c6cf0" alt="Arch, CachyOS, Manjaro"></a>
+  <a href="https://github.com/outmanos/restless/wiki/Command-Line"><img src="https://img.shields.io/badge/Command_line-rl-7c6cf0" alt="Command line rl"></a>
+</p>
 
 restless is an Unkonged [Insomnia](https://github.com/Kong/insomnia): an offline-first, modern and up to date API client
 for GraphQL, REST, WebSockets, Server-Sent Events (SSE), gRPC and Socket.IO. It requires **no account** and has **zero telemetry**.
